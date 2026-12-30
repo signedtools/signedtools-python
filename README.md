@@ -1,5 +1,7 @@
 # signedtools
 
+**From [signedtools.com](https://signedtools.com)**: the official Python package for the SignedTools service.
+
 Exact, signed answers for AI models.
 
 [SignedTools](https://signedtools.com) is a hosted service of over 1,200 deterministic tools

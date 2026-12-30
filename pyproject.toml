@@ -1,6 +1,6 @@
 [project]
 name = "signedtools"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Exact, signed answers for AI models: a client for SignedTools, plus maths and physics tools that run locally"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,6 +42,9 @@ dev = ["pytest>=8", "pyyaml>=6", "ruff>=0.6"]
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/signedtools/__init__.py"
 
 [tool.hatch.build.targets.sdist]
 exclude = ["/dev", "/.github"]

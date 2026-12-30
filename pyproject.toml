@@ -32,6 +32,8 @@ all = ["signedtools[algebra,units,science]"]
 [project.urls]
 Homepage = "https://signedtools.com"
 Documentation = "https://signedtools.com/docs"
+Source = "https://github.com/signedtools/signedtools-python"
+Issues = "https://github.com/signedtools/signedtools-python/issues"
 
 [project.scripts]
 signedtools = "signedtools.cli:main"

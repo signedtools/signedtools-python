@@ -1,0 +1,3748 @@
+# Copied from the SignedTools service by dev/sync_core.py: do not edit here.
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: g/cm3
+    to_unit: kg/m3
+  expect:
+    value: '1000'
+    exact: true
+    factor: '1000'
+    unit: kg/m3
+  source: 'SI prefixes kilo- = 1e3, centi- = 1e-2 (tests/fixtures/density/pint_default_en.txt): 1 g/cm3
+    = 1e-3 kg / 1e-6 m3 = 1000 kg/m3 exactly'
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: lb/ft3
+    to_unit: kg/m3
+  expect:
+    value: '16.0184633739601'
+    exact: false
+  source: 'pound = 7e3 * grain, grain = 64.79891 mg (= 0.45359237 kg), foot = yard / 3, yard = 0.9144
+    m (tests/fixtures/density/pint_default_en.txt); 0.45359237 / 0.3048^3 = 0.45359237 / 0.028316846592
+    = 16.01846337396014 (long division), 15 significant digits. Ticket #11 oracle 16.01846337 (rel tol
+    1e-9)'
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: lb/in3
+    to_unit: kg/m3
+  expect:
+    value: '27679.9047102031'
+    exact: false
+  source: 'pound = 0.45359237 kg, inch = yard / 36 = 0.0254 m (tests/fixtures/density/pint_default_en.txt);
+    0.45359237 / 1.6387064e-5 = 27679.90471020312 (long division), 15 significant digits. Ticket #11 oracle
+    27679.90471 (rel tol 1e-8)'
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: kg/L
+    to_unit: g/cm3
+  expect:
+    value: '1'
+    exact: true
+  source: 'liter = decimeter ** 3 (tests/fixtures/density/pint_default_en.txt): 1 L = 1e-3 m3, so 1 kg/L
+    = 1000 kg/m3 = 1 g/cm3 exactly'
+- tool: units.convert_density
+  args:
+    value: '8.96'
+    from_unit: g/cm3
+    to_unit: kg/m3
+  expect:
+    value: '8960'
+    exact: true
+  source: exact linear scaling of 1 g/cm3 = 1000 kg/m3 (copper's 8.96 g/cm3 is only an example input,
+    not an oracle)
+- tool: units.convert_density
+  args:
+    value: '2.5'
+    from_unit: g/mL
+    to_unit: g/cm3
+  expect:
+    value: '2.5'
+    exact: true
+    factor: '1'
+  source: 'liter = decimeter ** 3 and cubic_centimeter = centimeter ** 3 (tests/fixtures/density/pint_default_en.txt):
+    1 mL = 1e-6 m3 = 1 cm3, so g/mL = g/cm3 identically'
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: kg/m3
+    to_unit: lb/ft3
+  expect:
+    value: '0.0624279605761446'
+    exact: false
+  source: 'reverse of the lb/ft3 case: 0.028316846592 / 0.45359237 = 0.06242796057614461 (long division),
+    15 significant digits; reciprocal of 16.0184633739601'
+- tool: units.convert_density
+  args:
+    value: '1000'
+    from_unit: kg/m3
+    to_unit: kg/L
+  expect:
+    value: '1'
+    exact: true
+  source: 1 L = 1e-3 m3 (liter = decimeter ** 3, tests/fixtures/density/pint_default_en.txt)
+- tool: units.convert_density
+  args:
+    value: heavy
+    from_unit: g/cm3
+    to_unit: kg/m3
+  error: invalid_input
+  source: not a decimal number
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: N/m3
+    to_unit: kg/m3
+  error: invalid_input
+  source: 'weight density (force per volume) is out of scope per ticket #11 edge case 1'
+- tool: units.convert_density
+  args:
+    value: '1'
+    from_unit: SG
+    to_unit: g/cm3
+  error: invalid_input
+  source: 'specific gravity needs a reference temperature; out of scope per ticket #11 edge case 3'
+- tool: math.arithmetic
+  args:
+    op: add
+    a: '0.1'
+    b: '0.2'
+  expect:
+    result: '0.3'
+  source: exact decimal arithmetic (IEEE 754 float gives 0.30000000000000004)
+- tool: math.arithmetic
+  args:
+    op: divide
+    a: '1'
+    b: '3'
+    precision: 10
+  expect:
+    result: '0.3333333333'
+  source: 1/3 to 10 significant digits
+- tool: math.arithmetic
+  args:
+    op: sqrt
+    a: '2'
+    precision: 30
+  expect:
+    result: '1.41421356237309504880168872421'
+  source: OEIS A002193 (decimal expansion of sqrt 2)
+- tool: math.arithmetic
+  args:
+    op: power
+    a: '1.1'
+    b: '2'
+  expect:
+    result: '1.21'
+  source: exact arithmetic
+- tool: math.arithmetic
+  args:
+    op: divide
+    a: '1'
+    b: '0'
+  error: division_by_zero
+  source: undefined
+- tool: math.arithmetic
+  args:
+    op: sqrt
+    a: '-4'
+  error: domain_error
+  source: no real square root
+- tool: math.round
+  args:
+    value: '2.675'
+    places: 2
+  expect:
+    result: '2.68'
+  source: IEEE 754 roundTiesToEven applied to the exact decimal 2.675
+- tool: math.round
+  args:
+    value: '2.665'
+    places: 2
+  expect:
+    result: '2.66'
+  source: banker's rounding (ties to even)
+- tool: math.round
+  args:
+    value: '2.665'
+    places: 2
+    rounding: half_up
+  expect:
+    result: '2.67'
+  source: round half up
+- tool: math.round
+  args:
+    value: '-1.005'
+    places: 2
+    rounding: half_up
+  expect:
+    result: '-1.01'
+  source: half up rounds ties away from zero (Python decimal ROUND_HALF_UP)
+- tool: math.sum
+  args:
+    values:
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+    - '0.1'
+  expect:
+    sum: '1.0'
+    count: 10
+  source: exact decimal sum
+- tool: math.fraction
+  args:
+    op: add
+    a: 1/3
+    b: 1/6
+  expect:
+    fraction: 1/2
+    decimal: '0.5'
+  source: 1/3 + 1/6 = 1/2
+- tool: math.fraction
+  args:
+    op: simplify
+    a: -22/4
+  expect:
+    fraction: -11/2
+    mixed: -5 1/2
+  source: reduction by gcd 2
+- tool: math.base_convert
+  args:
+    value: ff
+    from_base: 16
+    to_base: 2
+  expect:
+    result: '11111111'
+    decimal: '255'
+  source: 0xFF = 255
+- tool: math.base_convert
+  args:
+    value: '-255'
+    from_base: 10
+    to_base: 16
+  expect:
+    result: -ff
+  source: hexadecimal
+- tool: math.base_convert
+  args:
+    value: zz
+    from_base: 36
+    to_base: 10
+  expect:
+    result: '1295'
+  source: 35*36 + 35
+- tool: math.prime
+  args:
+    n: 600851475143
+  expect:
+    is_prime: false
+    factors:
+    - 71
+    - 839
+    - 1471
+    - 6857
+  source: Project Euler problem 3
+- tool: math.prime
+  args:
+    n: 2147483647
+  expect:
+    is_prime: true
+  source: Mersenne prime 2^31 - 1
+- tool: math.prime
+  args:
+    n: 561
+  expect:
+    is_prime: false
+    factors:
+    - 3
+    - 11
+    - 17
+  source: smallest Carmichael number (fools Fermat tests)
+- tool: math.prime
+  args:
+    n: 1000000016000000063
+  expect:
+    is_prime: false
+    factors:
+    - 1000000007
+    - 1000000009
+  source: product of two primes near 1e9
+- tool: math.combinatorics
+  args:
+    kind: combinations
+    n: 52
+    k: 5
+  expect:
+    result: '2598960'
+  source: number of 5-card poker hands
+- tool: math.combinatorics
+  args:
+    kind: factorial
+    n: 20
+  expect:
+    result: '2432902008176640000'
+  source: OEIS A000142
+- tool: math.combinatorics
+  args:
+    kind: permutations
+    n: 10
+    k: 3
+  expect:
+    result: '720'
+  source: 10*9*8
+- tool: math.combinatorics
+  args:
+    kind: multiset_combinations
+    n: 3
+    k: 2
+  expect:
+    result: '6'
+  source: C(4,2)
+- tool: math.gcd_lcm
+  args:
+    numbers:
+    - 12
+    - 18
+    - 30
+  expect:
+    gcd: 6
+    lcm: '180'
+  source: arithmetic
+- tool: math.function
+  args:
+    function: ln
+    x: 10
+  expect:
+    function: ln
+    x: '10'
+    real: true
+    decimal: '2.30258509299404568401799145468'
+    exact: log(10)
+    digits: 30
+  source: ln 10 = 2.302585092994045684 (DLMF 4.2, A002392)
+- tool: math.function
+  args:
+    function: log
+    x: 500
+  expect:
+    function: log
+    x: '500'
+    real: true
+    decimal: '2.69897000433601880478626110528'
+    exact: log(5)/log(10) + 2
+    digits: 30
+    note: log base 10
+  source: log10 500 = 2.69897000433601880
+- tool: math.function
+  args:
+    function: log
+    x: 1024
+    second: 2
+  expect:
+    function: log
+    x: '1024'
+    real: true
+    decimal: '10'
+    digits: 30
+    second: '2'
+    note: log base 2
+  source: 2^10 = 1024
+- tool: math.function
+  args:
+    function: log2
+    x: 1024
+  expect:
+    function: log2
+    x: '1024'
+    real: true
+    decimal: '10'
+    digits: 30
+  source: 2^10 = 1024
+- tool: math.function
+  args:
+    function: exp
+    x: 3
+  expect:
+    function: exp
+    x: '3'
+    real: true
+    decimal: '20.0855369231876677409285296546'
+    exact: exp(3)
+    digits: 30
+  source: e^3 = 20.0855369231876677
+- tool: math.function
+  args:
+    function: antilog
+    x: 2.5
+  expect:
+    function: antilog
+    x: 5/2
+    real: true
+    decimal: '316.227766016837933199889354443'
+    exact: 100*sqrt(10)
+    digits: 30
+    note: 10 to the power x (the inverse of log base 10)
+  source: 10^2.5 = 100 sqrt 10
+- tool: math.function
+  args:
+    function: sqrt
+    x: 2
+  expect:
+    function: sqrt
+    x: '2'
+    real: true
+    decimal: '1.41421356237309504880168872421'
+    exact: sqrt(2)
+    digits: 30
+  source: sqrt 2 = 1.41421356237309504880 (A002193)
+- tool: math.function
+  args:
+    function: sqrt
+    x: 8
+  expect:
+    function: sqrt
+    x: '8'
+    real: true
+    decimal: '2.82842712474619009760337744842'
+    exact: 2*sqrt(2)
+    digits: 30
+  source: sqrt 8 = 2 sqrt 2
+- tool: math.function
+  args:
+    function: cbrt
+    x: -27
+  expect:
+    function: cbrt
+    x: '-27'
+    real: true
+    decimal: '-3'
+    digits: 30
+  source: real cube root of -27 is -3
+- tool: math.function
+  args:
+    function: root
+    x: 32
+    second: 5
+  expect:
+    function: root
+    x: '32'
+    real: true
+    decimal: '2'
+    digits: 30
+    second: '5'
+  source: 2^5 = 32
+- tool: math.function
+  args:
+    function: power
+    x: 2
+    second: 64
+  expect:
+    function: power
+    x: '2'
+    real: true
+    decimal: '18446744073709551616'
+    digits: 30
+    second: '64'
+  source: 2^64 = 18446744073709551616
+- tool: math.function
+  args:
+    function: power
+    x: -8
+    second: 1/3
+  expect:
+    function: power
+    x: '-8'
+    real: true
+    decimal: '-2'
+    digits: 30
+    second: 1/3
+    note: real root of a negative base (odd denominator)
+  source: real root -2
+- tool: math.function
+  args:
+    function: sin
+    x: 30
+    angles: degrees
+  expect:
+    function: sin
+    x: '30'
+    real: true
+    decimal: '0.5'
+    exact: 1/2
+    digits: 30
+    angle_unit: degrees
+  source: sin 30 deg = 1/2
+- tool: math.function
+  args:
+    function: cos
+    x: 45
+    angles: degrees
+  expect:
+    function: cos
+    x: '45'
+    real: true
+    decimal: '0.707106781186547524400844362105'
+    exact: sqrt(2)/2
+    digits: 30
+    angle_unit: degrees
+  source: cos 45 deg = sqrt(2)/2
+- tool: math.function
+  args:
+    function: tan
+    x: 60
+    angles: degrees
+  expect:
+    function: tan
+    x: '60'
+    real: true
+    decimal: '1.73205080756887729352744634151'
+    exact: sqrt(3)
+    digits: 30
+    angle_unit: degrees
+  source: tan 60 deg = sqrt 3
+- tool: math.function
+  args:
+    function: tan
+    x: 90
+    angles: degrees
+  error: undefined
+  source: tan 90 deg undefined
+- tool: math.function
+  args:
+    function: asin
+    x: 0.5
+    angles: degrees
+  expect:
+    function: asin
+    x: 1/2
+    real: true
+    decimal: '30'
+    digits: 30
+    angle_unit: degrees
+    radians_exact: pi/6
+    degrees_decimal: '30'
+  source: asin 1/2 = 30 deg = pi/6
+- tool: math.function
+  args:
+    function: atan2
+    x: 1
+    second: -1
+    angles: degrees
+  expect:
+    function: atan2
+    x: '1'
+    real: true
+    decimal: '135'
+    digits: 30
+    second: '-1'
+    angle_unit: degrees
+    radians_exact: 3*pi/4
+    degrees_decimal: '135'
+  source: point (-1, 1) at 135 deg
+- tool: math.function
+  args:
+    function: sin
+    x: pi/3
+  expect:
+    function: sin
+    x: pi/3
+    real: true
+    decimal: '0.866025403784438646763723170753'
+    exact: sqrt(3)/2
+    digits: 30
+    angle_unit: radians
+  source: sin pi/3 = sqrt(3)/2
+- tool: math.function
+  args:
+    function: tanh
+    x: 1
+    digits: 15
+  expect:
+    function: tanh
+    x: '1'
+    real: true
+    decimal: '0.761594155955765'
+    exact: tanh(1)
+    digits: 15
+  source: tanh 1 = 0.761594155955765
+- tool: math.function
+  args:
+    function: ln
+    x: -1
+  error: domain_error
+  source: ln undefined for x <= 0
+- tool: math.function
+  args:
+    function: floor
+    x: -2.5
+  expect:
+    function: floor
+    x: -5/2
+    real: true
+    decimal: '-3'
+    digits: 30
+  source: floor -2.5 = -3
+- tool: math.function
+  args:
+    function: trunc
+    x: -2.5
+  expect:
+    function: trunc
+    x: -5/2
+    real: true
+    decimal: '-2'
+    digits: 30
+  source: trunc -2.5 = -2
+- tool: math.function
+  args:
+    function: reciprocal
+    x: 8
+  expect:
+    function: reciprocal
+    x: '8'
+    real: true
+    decimal: '0.125'
+    exact: 1/8
+    digits: 30
+  source: 1/8 = 0.125
+- tool: math.calculate
+  args:
+    expression: 3*(4+5)^2
+  expect:
+    expression: '243'
+    real: true
+    decimal: '243'
+    digits: 30
+  source: 3 * 81 = 243
+- tool: math.calculate
+  args:
+    expression: 0.1+0.2
+  expect:
+    expression: 3/10
+    real: true
+    decimal: '0.3'
+    exact: 3/10
+    digits: 30
+  source: exact 3/10
+- tool: math.calculate
+  args:
+    expression: sqrt(18)
+  expect:
+    expression: 3*sqrt(2)
+    real: true
+    decimal: '4.24264068711928514640506617263'
+    exact: 3*sqrt(2)
+    digits: 30
+  source: 3 sqrt 2
+- tool: math.calculate
+  args:
+    expression: log(100)
+  expect:
+    expression: log(100)
+    real: true
+    decimal: '4.60517018598809136803598290937'
+    exact: log(100)
+    digits: 30
+    log_note: log(x) with one argument is the natural log (base e); write log10(x) or log(x, 10) for base
+      10
+  source: natural log, with the note
+- tool: math.calculate
+  args:
+    expression: sin(30)+asin(1)
+    angles: degrees
+  expect:
+    expression: 181/2
+    real: true
+    decimal: '90.5'
+    exact: 181/2
+    digits: 30
+    angle_unit: degrees
+  source: 1/2 + 90
+- tool: math.calculate
+  args:
+    expression: 20!/18!
+  expect:
+    expression: '380'
+    real: true
+    decimal: '380'
+    digits: 30
+  source: 20 * 19 = 380
+- tool: math.calculate
+  args:
+    expression: 1-sqrt(-9)
+  expect:
+    expression: 1 - 3*I
+    real: false
+    decimal: 1 - 3i
+    note: the result is a complex number (e.g. the square root or log of a negative number)
+    exact: 1 - 3*I
+    digits: 30
+  source: 1 - 3i
+- tool: math.calculate
+  args:
+    expression: 2^200
+  expect:
+    expression: '1606938044258990275541962092341162602522202993782792835301376'
+    real: true
+    decimal: '1606938044258990275541962092341162602522202993782792835301376'
+    digit_count: 61
+    scientific: 1.60693804425899027554196209234e60
+    digits: 30
+  source: 2^200 = 1606938044258990275541962092341162602522202993782792835301376
+- tool: math.integer_division
+  args:
+    dividend: '-7'
+    divisor: '3'
+  expect:
+    dividend: '-7'
+    divisor: '3'
+    floored:
+      quotient: '-3'
+      remainder: '2'
+      rule: 'sign of the divisor: Python //, %, Excel MOD, Ruby, R %%'
+    truncated:
+      quotient: '-2'
+      remainder: '-1'
+      rule: 'sign of the dividend: C, C++, Java, JavaScript %, Go, Rust, SQL MOD, Excel QUOTIENT'
+    euclidean:
+      quotient: '-3'
+      remainder: '2'
+      rule: 'never negative (0 <= r < |divisor|): math convention'
+    divisible: false
+    exact_quotient: -7/3
+    same_for_all: false
+    mixed_number: -2 1/3
+  source: Python -7 % 3 = 2; C -7 % 3 = -1
+- tool: math.integer_division
+  args:
+    dividend: '7'
+    divisor: '-2'
+  expect:
+    dividend: '7'
+    divisor: '-2'
+    floored:
+      quotient: '-4'
+      remainder: '-1'
+      rule: 'sign of the divisor: Python //, %, Excel MOD, Ruby, R %%'
+    truncated:
+      quotient: '-3'
+      remainder: '1'
+      rule: 'sign of the dividend: C, C++, Java, JavaScript %, Go, Rust, SQL MOD, Excel QUOTIENT'
+    euclidean:
+      quotient: '-3'
+      remainder: '1'
+      rule: 'never negative (0 <= r < |divisor|): math convention'
+    divisible: false
+    exact_quotient: '-3.5'
+    same_for_all: false
+    mixed_number: -3 1/2
+  source: Python 7 % -2 = -1; C 1; Euclid 1
+- tool: math.integer_division
+  args:
+    dividend: '7.5'
+    divisor: '2'
+  expect:
+    dividend: '7.5'
+    divisor: '2'
+    floored:
+      quotient: '3'
+      remainder: '1.5'
+      rule: 'sign of the divisor: Python //, %, Excel MOD, Ruby, R %%'
+    truncated:
+      quotient: '3'
+      remainder: '1.5'
+      rule: 'sign of the dividend: C, C++, Java, JavaScript %, Go, Rust, SQL MOD, Excel QUOTIENT'
+    euclidean:
+      quotient: '3'
+      remainder: '1.5'
+      rule: 'never negative (0 <= r < |divisor|): math convention'
+    divisible: false
+    exact_quotient: '3.75'
+    same_for_all: true
+    mixed_number: 3 3/4
+  source: 3 r 1.5
+- tool: math.average
+  args:
+    values:
+    - '0.1'
+    - '0.2'
+    - '0.3'
+  expect:
+    count: 3
+    sum: '0.6'
+    mean: '0.2'
+    median: '0.2'
+    midrange: '0.2'
+    min: '0.1'
+    max: '0.3'
+    quadratic_mean_rms: '0.21602468994692867436553224787'
+    harmonic_mean: '0.163636363636363636363636363636'
+    geometric_mean: '0.181712059283213965889121175633'
+  source: mean 0.2 exactly
+- tool: math.average
+  args:
+    values:
+    - '90'
+    - '80'
+    - '70'
+    weights:
+    - '4'
+    - '3'
+    - '1'
+  expect:
+    count: 3
+    sum: '240'
+    mean: '80'
+    median: '80'
+    midrange: '80'
+    min: '70'
+    max: '90'
+    quadratic_mean_rms: '80.4155872120987913803375542211'
+    harmonic_mean: '79.1623036649214659685863874346'
+    geometric_mean: '79.581144157927837193290559755'
+    sumproduct: '670'
+    weight_total: '8'
+    weighted_mean: '83.75'
+  source: 670 / 8 = 83.75
+- tool: math.average
+  args:
+    values:
+    - '1'
+    - '2'
+    - '4'
+  expect:
+    count: 3
+    sum: '7'
+    mean: '2.33333333333333333333333333333'
+    median: '2'
+    midrange: '2.5'
+    min: '1'
+    max: '4'
+    mean_fraction: 7/3
+    quadratic_mean_rms: '2.64575131106459059050161575364'
+    harmonic_mean: '1.71428571428571428571428571429'
+    geometric_mean: '2'
+  source: geometric mean 2, harmonic 12/7
+- tool: math.round_to_multiple
+  args:
+    value: '17'
+    multiple: '5'
+  expect:
+    result: '15'
+    multiples: '3'
+    multiple: '5'
+    rounding: half_up
+  source: nearest 5 is 15
+- tool: math.round_to_multiple
+  args:
+    value: '12.5'
+    multiple: '5'
+    rounding: half_up
+  expect:
+    result: '15'
+    multiples: '3'
+    multiple: '5'
+    rounding: half_up
+  source: MROUND(12.5, 5) = 15
+- tool: math.round_to_multiple
+  args:
+    value: '1.37'
+    multiple: '0.25'
+    rounding: ceiling
+  expect:
+    result: '1.5'
+    multiples: '6'
+    multiple: '0.25'
+    rounding: ceiling
+  source: CEILING(1.37, 0.25) = 1.5
+- tool: math.logarithm
+  args:
+    function: log
+    x: 1000
+  expect:
+    function: log
+    x: '1000'
+    real: true
+    decimal: '3'
+    digits: 30
+    note: log base 10
+  source: log10 1000 = 3
+- tool: math.logarithm
+  args:
+    function: log
+    x: 81
+    base: 3
+  expect:
+    function: log
+    x: '81'
+    real: true
+    decimal: '4'
+    digits: 30
+    second: '3'
+    note: log base 3
+  source: 3^4 = 81
+- tool: math.logarithm
+  args:
+    function: ln
+    x: e^2
+  expect:
+    function: ln
+    x: exp(2)
+    real: true
+    decimal: '2'
+    digits: 30
+  source: ln e^2 = 2
+- tool: math.power_root
+  args:
+    function: root
+    x: 81
+    exponent: 4
+  expect:
+    function: root
+    x: '81'
+    real: true
+    decimal: '3'
+    digits: 30
+    second: '4'
+  source: fourth root of 81 = 3
+- tool: math.power_root
+  args:
+    function: power
+    x: '1.5'
+    exponent: -2
+  expect:
+    function: power
+    x: 3/2
+    real: true
+    decimal: '0.444444444444444444444444444444'
+    exact: 4/9
+    digits: 30
+    second: '-2'
+  source: 1.5^-2 = 4/9
+- tool: math.power_root
+  args:
+    function: sqrt
+    x: 50
+  expect:
+    function: sqrt
+    x: '50'
+    real: true
+    decimal: '7.07106781186547524400844362105'
+    exact: 5*sqrt(2)
+    digits: 30
+  source: 5 sqrt 2
+- tool: math.trigonometry
+  args:
+    function: sin
+    x: 30
+  expect:
+    function: sin
+    x: '30'
+    real: true
+    decimal: '0.5'
+    exact: 1/2
+    digits: 30
+    angle_unit: degrees
+  source: 'degrees by default: 1/2'
+- tool: math.trigonometry
+  args:
+    function: acos
+    x: -0.5
+  expect:
+    function: acos
+    x: -1/2
+    real: true
+    decimal: '120'
+    digits: 30
+    angle_unit: degrees
+    radians_exact: 2*pi/3
+    degrees_decimal: '120'
+  source: 120 deg = 2pi/3
+- tool: math.trigonometry
+  args:
+    function: atan2
+    x: -1
+    atan2_x: -1
+  expect:
+    function: atan2
+    x: '-1'
+    real: true
+    decimal: '-135'
+    digits: 30
+    second: '-1'
+    angle_unit: degrees
+    radians_exact: -3*pi/4
+    degrees_decimal: '-135'
+  source: third quadrant -135 deg
+- tool: math.trigonometry
+  args:
+    function: cos
+    x: pi
+    angles: radians
+  expect:
+    function: cos
+    x: pi
+    real: true
+    decimal: '-1'
+    digits: 30
+    angle_unit: radians
+  source: cos pi = -1
+- tool: math.calculate
+  args:
+    expression: 3000!
+    digits: 15
+  expect:
+    expression: factorial(3000)
+    real: true
+    decimal: 4.14935960343785e9130
+    digit_count: 9131
+    scientific: 4.14935960343785e9130
+    note: an integer of 9131 digits; shown in scientific notation
+    digits: 15
+  source: 3000! has 9131 digits (A034886)
+- tool: math.chinese_remainder
+  args:
+    remainders:
+    - 2
+    - 3
+    - 2
+    moduli:
+    - 3
+    - 5
+    - 7
+  expect:
+    x: 23
+    modulus: 105
+  source: Sunzi Suanjing's classic problem
+- tool: math.linear_congruence
+  args:
+    a: 3
+    b: 4
+    modulus: 7
+  expect:
+    solutions:
+    - 6
+  source: 3·6 = 18 ≡ 4 (mod 7)
+- tool: math.continued_fraction
+  args:
+    value: pi
+    terms: 5
+  expect:
+    terms:
+    - 3
+    - 7
+    - 15
+    - 1
+    - 292
+  source: OEIS A001203
+- tool: math.egyptian_fraction
+  args:
+    fraction: 4/13
+  expect:
+    denominators:
+    - 4
+    - 18
+    - 468
+  source: greedy (Fibonacci-Sylvester) expansion
+- tool: math.integer_partitions
+  args:
+    n: 5
+  expect:
+    count: 7
+  source: p(5) = 7 (OEIS A000041)
+- tool: math.integer_partitions
+  args:
+    n: 100
+  expect:
+    count: 190569292
+  source: p(100) (Hardy-Ramanujan, OEIS A000041)
+- tool: math.pythagorean_triples
+  args:
+    max_hypotenuse: 20
+  expect:
+    count: 6
+  source: 3-4-5, 6-8-10, 5-12-13, 9-12-15, 8-15-17, 12-16-20
+- tool: math.modular_order
+  args:
+    modulus: 7
+    a: 3
+  expect:
+    order: 6
+    is_primitive_root: true
+    smallest_primitive_root: 3
+  source: 3 is the least primitive root mod 7 (OEIS A001918)
+- tool: math.jacobi_symbol
+  args:
+    a: 1001
+    n: 9907
+  expect:
+    symbol: -1
+  source: worked example in Wikipedia's Jacobi symbol article
+- tool: math.constant_digits
+  args:
+    constant: pi
+    digits: 20
+  expect:
+    value: '3.14159265358979323846'
+  source: OEIS A000796
+- tool: math.sequence
+  args:
+    terms:
+    - 2
+    - 4
+    - 8
+    - 16
+  expect:
+    kind: geometric
+    next:
+    - '32'
+    - '64'
+    - '128'
+  source: ratio 2
+- tool: math.special_numbers
+  args:
+    kind: catalan
+    n: 5
+  expect:
+    value: '42'
+  source: OEIS A000108
+- tool: math.compare_numbers
+  args:
+    values:
+    - 1/3
+    - '0.333'
+    - '0.3334'
+  expect:
+    smallest: '0.333'
+    largest: '0.3334'
+  source: 0.333 < 0.3333… < 0.3334
+- tool: math.repeating_decimal
+  args:
+    value: 1/7
+  expect:
+    decimal: 0.(142857)
+    period: 6
+  source: 1/7 = 0.142857 repeating
+- tool: math.number_properties
+  args:
+    n: 28
+  expect:
+    classification: perfect
+    triangular: true
+  source: 1+2+4+7+14 = 28; T7 = 28
+- tool: math.matrix
+  args:
+    operation: determinant
+    a:
+    - - 1
+      - 2
+    - - 3
+      - 4
+  expect:
+    determinant: '-2'
+  source: 1x4 - 2x3
+- tool: math.matrix
+  args:
+    operation: inverse
+    a:
+    - - 2
+      - 1
+    - - 7
+      - 4
+  expect:
+    matrix:
+    - - '4'
+      - '-1'
+    - - '-7'
+      - '2'
+  source: det 1, inverse = adjugate
+- tool: math.matrix
+  args:
+    operation: inverse
+    a:
+    - - 1
+      - 2
+    - - 2
+      - 4
+  error: no_solution
+  source: singular matrix
+- tool: math.matrix
+  args:
+    operation: multiply
+    a:
+    - - 1
+      - 2
+    - - 3
+      - 4
+    b:
+    - - 5
+      - 6
+    - - 7
+      - 8
+  expect:
+    matrix:
+    - - '19'
+      - '22'
+    - - '43'
+      - '50'
+  source: hand calculation
+- tool: math.matrix
+  args:
+    operation: power
+    a:
+    - - 1
+      - 1
+    - - 1
+      - 0
+    exponent: 10
+  expect:
+    matrix:
+    - - '89'
+      - '55'
+    - - '55'
+      - '34'
+  source: 'Fibonacci Q-matrix: Q^n = [[F(n+1), F(n)], [F(n), F(n-1)]], F(10) = 55'
+- tool: math.matrix
+  args:
+    operation: rank
+    a:
+    - - 1
+      - 2
+      - 3
+    - - 2
+      - 4
+      - 6
+    - - 1
+      - 0
+      - 1
+  expect:
+    rank: 2
+  source: row 2 is twice row 1
+- tool: math.solve_linear_system
+  args:
+    coefficients:
+    - - 2
+      - 1
+      - -1
+    - - -3
+      - -1
+      - 2
+    - - -2
+      - 1
+      - 2
+    constants:
+    - 8
+    - -11
+    - -3
+  expect:
+    status: unique
+    solution:
+    - '2'
+    - '3'
+    - '-1'
+  source: 'Wikipedia, Gaussian elimination worked example: x = 2, y = 3, z = -1'
+- tool: math.solve_linear_system
+  args:
+    coefficients:
+    - - 1
+      - 1
+    - - 2
+      - 2
+    constants:
+    - 1
+    - 3
+  expect:
+    status: no_solution
+  source: parallel lines
+- tool: math.number_theory
+  args:
+    operation: mod_pow
+    n: 4
+    k: 13
+    modulus: 497
+  expect:
+    result: '445'
+  source: 'Wikipedia, Modular exponentiation: 4^13 mod 497 = 445'
+- tool: math.number_theory
+  args:
+    operation: mod_inverse
+    n: 3
+    modulus: 11
+  expect:
+    result: '4'
+  source: 3 x 4 = 12 = 1 mod 11
+- tool: math.number_theory
+  args:
+    operation: mod_inverse
+    n: 2
+    modulus: 4
+  error: no_solution
+  source: gcd(2, 4) = 2, no inverse
+- tool: math.number_theory
+  args:
+    operation: totient
+    n: 36
+  expect:
+    totient: 12
+  source: phi(36) = 36 x (1 - 1/2)(1 - 1/3) = 12
+- tool: math.number_theory
+  args:
+    operation: divisors
+    n: 28
+  expect:
+    divisors:
+    - 1
+    - 2
+    - 4
+    - 7
+    - 14
+    - 28
+    sum: 56
+  source: 28 is a perfect number
+- tool: math.number_theory
+  args:
+    operation: is_perfect
+    n: 8128
+  expect:
+    is_perfect: true
+  source: the fourth perfect number
+- tool: math.number_theory
+  args:
+    operation: fibonacci
+    n: 100
+  expect:
+    result: '354224848179261915075'
+  source: 'OEIS A000045: F(100)'
+- tool: math.number_theory
+  args:
+    operation: collatz
+    n: 27
+  expect:
+    steps: 111
+    peak: 9232
+  source: 'Wikipedia, Collatz conjecture: 27 takes 111 steps, peaking at 9232'
+- tool: math.quadratic
+  args:
+    a: '1'
+    b: '-3'
+    c: '2'
+  expect:
+    roots_exact:
+    - '1'
+    - '2'
+    factored: (x - 1)(x - 2)
+    vertex:
+    - 3/2
+    - -1/4
+  source: x² - 3x + 2 = (x - 1)(x - 2)
+- tool: math.quadratic
+  args:
+    a: '1'
+    b: '0'
+    c: '1'
+  expect:
+    type: two complex roots
+    roots_decimal:
+    - 0 - 1i
+    - 0 + 1i
+  source: x² + 1 = 0 has roots ±i
+- tool: math.polynomial
+  args:
+    coefficients:
+    - 1
+    - -6
+    - 11
+    - -6
+    operation: roots
+  expect:
+    rational_roots:
+    - '1'
+    - '2'
+    - '3'
+  source: (x - 1)(x - 2)(x - 3)
+- tool: math.polynomial
+  args:
+    coefficients:
+    - 3
+    - 2
+    - 1
+    operation: evaluate
+    x: 1/2
+  expect:
+    value: 11/4
+  source: 3/4 + 1 + 1
+- tool: math.polynomial
+  args:
+    coefficients:
+    - 3
+    - 2
+    - 1
+    operation: derivative
+  expect:
+    coefficients:
+    - '6'
+    - '2'
+  source: d/dx (3x² + 2x + 1)
+- tool: math.significant_figures
+  args:
+    value: '0.004560'
+  expect:
+    significant_figures: 4
+  source: leading zeros never count; the trailing zero after the decimal point does
+- tool: math.significant_figures
+  args:
+    value: '9.996'
+    figures: 3
+  expect:
+    rounded: '10.0'
+    scientific: '1.00E+1'
+  source: rounding to 3 significant figures carries into a new digit
+- tool: math.number_to_words
+  args:
+    value: '1234567'
+  expect:
+    words: one million two hundred thirty-four thousand five hundred sixty-seven
+  source: US English number names
+- tool: math.number_to_words
+  args:
+    value: '112'
+    style: ordinal
+  expect:
+    words: one hundred twelfth
+    short: 112th
+  source: 11-13 take 'th'
+- tool: math.number_to_words
+  args:
+    value: '1500.5'
+    style: cheque
+  expect:
+    words: One thousand five hundred and 50/100
+  source: 'cheque convention: cents as a fraction of 100'
+- tool: physics.projectile
+  args:
+    speed: 20
+    angle_deg: 45
+  expect:
+    range_m: 40.78864852
+    max_height_m: 10.19716213
+  approx: 1.0e-06
+  source: R = v²/g at 45°, H = v² sin²θ/2g
+- tool: physics.collision
+  args:
+    m1: 1
+    v1: 2
+    m2: 1
+    v2: 0
+  expect:
+    v1_final: 0.0
+    v2_final: 2.0
+  approx: 1.0e-12
+  source: equal masses swap velocities
+- tool: physics.collision
+  args:
+    m1: 1
+    v1: 2
+    m2: 1
+    v2: 0
+    kind: perfectly_inelastic
+  expect:
+    v1_final: 1.0
+    energy_lost: 1.0
+  approx: 1.0e-12
+  source: momentum 2 shared by 2 kg
+- tool: physics.energy
+  args:
+    mass: 2
+    velocity: 3
+    height: 10
+  expect:
+    kinetic_j: 9.0
+    potential_j: 196.133
+  approx: 1.0e-09
+  source: ½mv², mgh
+- tool: physics.work_power
+  args:
+    force_n: 10
+    distance_m: 5
+    time_s: 2
+  expect:
+    work_j: 50.0
+    power_w: 25.0
+  approx: 1.0e-12
+  source: W = Fd, P = W/t
+- tool: physics.circular_motion
+  args:
+    radius_m: 2
+    speed_ms: 4
+    mass_kg: 1
+  expect:
+    centripetal_acceleration_ms2: 8.0
+    centripetal_force_n: 8.0
+  approx: 1.0e-09
+  source: a = v²/r
+- tool: physics.pendulum
+  args:
+    length_m: 1
+    amplitude_deg: 90
+  expect:
+    correction_factor: 1.180340599
+  approx: 1.0e-08
+  source: T/T0 = 2K(½)/π = 1.18034 at 90°
+- tool: physics.spring_oscillator
+  args:
+    spring_k: 100
+    mass_kg: 1
+    amplitude_m: 0.1
+  expect:
+    angular_frequency_rad_s: 10.0
+    energy_j: 0.5
+  approx: 1.0e-09
+  source: ω = √(k/m)
+- tool: physics.gravitation
+  args:
+    mass1_kg: 5.972e24
+    distance_m: 6.371e6
+  expect:
+    field_strength_ms2: 9.8199734
+  approx: 1.0e-05
+  source: GM/r² for Earth
+- tool: physics.orbit
+  args:
+    body: earth
+    period_s: 86164.0905
+  expect:
+    radius_m: 42164169.6
+  approx: 50.0
+  source: geostationary radius 42,164 km
+- tool: physics.doppler
+  args:
+    frequency_hz: 440
+    source_speed_ms: 30
+  expect:
+    observed_hz: 482.172524
+  approx: 1.0e-05
+  source: f · 343/(343 - 30)
+- tool: physics.refraction
+  args:
+    n1: 1.0
+    n2: 1.5
+    incidence_deg: 30
+  expect:
+    refraction_angle_deg: 19.47122063
+  approx: 1.0e-07
+  source: 'Snell: sin θ2 = sin 30°/1.5'
+- tool: physics.refraction
+  args:
+    n1: 1.5
+    n2: 1.0
+    incidence_deg: 60
+  expect:
+    total_internal_reflection: true
+    critical_angle_deg: 41.8103149
+  approx: 1.0e-06
+  source: θc = asin(1/1.5)
+- tool: physics.thin_lens
+  args:
+    focal_length: 10
+    object_distance: 30
+  expect:
+    image_distance: 15.0
+    magnification: -0.5
+    image: real
+  approx: 1.0e-09
+  source: 1/10 = 1/30 + 1/15
+- tool: physics.relativity
+  args:
+    fraction_of_c: 0.8
+    proper_time_s: 1
+  expect:
+    gamma: 1.66666666667
+  approx: 1.0e-09
+  source: γ = 1/√(1 - 0.64) = 5/3
+- tool: physics.rlc_circuit
+  args:
+    resistance_ohm: 10
+    inductance_h: 0.001
+    capacitance_f: 1.0e-06
+  expect:
+    resonant_frequency_hz: 5032.92121
+    quality_factor: 3.16227766
+  approx: 0.0001
+  source: f0 = 1/(2π√LC), Q = √(L/C)/R
+- tool: physics.coulomb
+  args:
+    charge1_c: 1.0e-06
+    charge2_c: -1.0e-06
+    distance_m: 0.1
+  expect:
+    force_n: -0.8987551786
+    direction: attractive
+  approx: 1.0e-09
+  source: k q1 q2/r², k = 8.98755e9 (CODATA)
+- tool: physics.buoyancy
+  args:
+    object_volume_m3: 0.001
+    object_density: 500
+    fluid_density: 1000
+  expect:
+    floats: true
+    fraction_submerged: 0.5
+  approx: 1.0e-12
+  source: 'Archimedes: ρ_obj/ρ_fluid'
+- tool: physics.inclined_plane
+  args:
+    mass_kg: 10
+    angle_deg: 30
+    static_friction: 0.3
+    kinetic_friction: 0.2
+  expect:
+    slides: true
+    acceleration_ms2: 3.204763395
+  approx: 1.0e-08
+  source: a = g(sin θ - μk cos θ)
+- tool: physics.blackbody
+  args:
+    temperature_k: 5772
+  expect:
+    peak_wavelength_nm: 502.0394932
+  approx: 1.0e-06
+  source: Wien b/T for the Sun's effective temperature
+- tool: physics.carnot
+  args:
+    hot_k: 500
+    cold_k: 300
+  expect:
+    efficiency: 0.4
+    cop_heat_pump: 2.5
+  approx: 1.0e-12
+  source: η = 1 - Tc/Th
+- tool: physics.radioactive_decay
+  args:
+    half_life: 5730
+    remaining_amount: 0.25
+  expect:
+    time_to_remaining: 11460.0
+  approx: 1.0e-06
+  source: two carbon-14 half-lives
+- tool: physics.constant
+  args:
+    name: electron mass
+  expect:
+    best:
+      name: electron mass
+      unit: kg
+  source: CODATA via scipy.constants
+- tool: physics.equation
+  args:
+    find: physics equation for work
+  expect:
+    id: work
+    equation: W = F * d * cosd(theta)
+    variables:
+      W: work (J)
+      F: force (N)
+      d: distance (m)
+      theta: angle between force and motion (deg)
+  source: W = F d cos θ
+- tool: physics.equation
+  args:
+    find: tension
+  expect:
+    id: tension_hanging
+    equation: T = m * (g + a)
+  source: T = m (g + a)
+- tool: physics.equation
+  args:
+    find: force
+    values:
+      m: 2
+      a: 3
+  expect:
+    id: force
+    result:
+      value: 6.0
+      unit: N
+      meaning: net force
+  source: F = ma = 6 N
+- tool: physics.equation
+  args:
+    find: weight
+    values:
+      W: 700
+  expect:
+    id: weight
+    result:
+      value: 71.38013491
+      unit: kg
+      meaning: mass
+  source: m = 700 / 9.80665 = 71.38 kg
+- tool: physics.equation
+  args:
+    equation_id: suvat_s
+    values:
+      s: 10
+      u: 20
+      a: -9.8
+  expect:
+    result:
+      value: 0.5833819534
+      unit: s
+      meaning: time
+    all_solutions:
+    - 0.5833819534
+    - 3.4982507
+  source: 'Quadratic in t: 0.583 s (first) and 3.498 s'
+- tool: physics.equation
+  args:
+    equation_id: snell
+    values:
+      n1: 1
+      theta1: 30
+      n2: 1.5
+  expect:
+    result:
+      value: 19.47122063
+      unit: deg
+      meaning: refraction angle
+    all_solutions:
+    - 19.47122063
+    - 160.5287794
+  source: θ2 = asin(0.5/1.5) = 19.47°
+- tool: physics.equation
+  args:
+    equation_id: work
+    values:
+      W: 5
+      F: 1
+      d: 10
+  expect:
+    result:
+      value: 60.0
+      unit: deg
+      meaning: angle between force and motion
+  source: 'cos θ = 0.5: θ = 60°'
+- tool: physics.equation
+  args:
+    equation_id: half_life_eq
+    values:
+      N: 25
+      N0: 100
+      t_half: 5730
+  expect:
+    result:
+      value: 11460.0
+      unit: any
+      meaning: time
+  source: 'Two half-lives of carbon-14: 11,460'
+- tool: physics.equation
+  args:
+    equation_id: ohms_law
+    values:
+      V: 12
+      I: 2
+      Rr: 6
+  expect:
+    check:
+      residual: 0.0
+      holds: true
+  source: 'All given: the equation holds'
+- tool: physics.equation
+  args:
+    equation_id: nope
+  error: invalid_input
+  source: 'Error: unknown id'
+- tool: physics.tension
+  args:
+    setup: hanging
+    mass_1: 10
+    acceleration: 2
+  expect:
+    setup: hanging
+    tension_n: 118.0665
+    weight_n: 98.0665
+    apparent_weight_ratio: 1.203943243
+  source: T = 10 (9.80665 + 2) = 118.07 N
+- tool: physics.tension
+  args:
+    setup: atwood
+    mass_1: 3
+    mass_2: 5
+  expect:
+    setup: atwood
+    acceleration_m_s2: 2.4516625
+    heavier_side: mass_2
+    tension_n: 36.7749375
+  source: a = 2g/8; T = 2·3·5 g/8 = 36.77 N
+- tool: physics.tension
+  args:
+    setup: table_pulley
+    mass_1: 4
+    mass_2: 2
+    friction_coefficient: 0.2
+  expect:
+    setup: table_pulley
+    moves: true
+    acceleration_m_s2: 1.96133
+    direction: hanging mass descends
+    tension_n: 15.69064
+  source: a = (2g - 0.8g)/6 = 1.961; T = 15.69 N
+- tool: physics.tension
+  args:
+    setup: two_ropes
+    mass_1: 10
+    angle_1_deg: 30
+    angle_2_deg: 60
+  expect:
+    setup: two_ropes
+    weight_n: 98.0665
+    tension_1_n: 49.03325
+    tension_2_n: 84.92808026
+  source: T1 = W cos60 = 49.03, T2 = W cos30 = 84.93
+- tool: physics.moment_of_inertia
+  args:
+    shape: solid_sphere
+    mass: 2
+    radius: 0.1
+    incline_deg: 30
+    drop_height: 1
+  expect:
+    shape: solid_sphere
+    formula: 2 m r² / 5
+    moment_of_inertia_cm: 0.008
+    moment_of_inertia: 0.008
+    unit: kg m²
+    radius_of_gyration: 0.0632455532
+    i_over_m_r2: 0.4
+    rolling:
+      inertia_factor_k: 0.4
+      acceleration_m_s2: 3.502375
+      friction_force_needed_n: 2.8019
+      min_static_friction_coefficient: 0.1649572198
+      speed_at_bottom_m_s: 3.742926662
+      sliding_speed_without_friction_m_s: 4.428690551
+      translational_share_of_ke: 0.7142857143
+  source: I = 0.008; rolling a = g sin30/1.4 = 3.502; v = √(2g/1.4) = 3.743
+- tool: physics.moment_of_inertia
+  args:
+    shape: thin_rod_center
+    mass: 1
+    length_a: 2
+    axis_offset: 1
+    rpm: 60
+  expect:
+    shape: thin_rod_center
+    formula: m L² / 12 (length = a)
+    moment_of_inertia_cm: 0.3333333333
+    moment_of_inertia: 1.333333333
+    unit: kg m²
+    parallel_axis: I = I_cm + m d² with d = 1 m
+    angular_velocity_rad_s: 6.283185307
+    rotational_kinetic_energy_j: 26.31894507
+    angular_momentum: 8.37758041
+  source: 1/3 + 1 = 4/3 (rod about its end)
+- tool: physics.impulse
+  args:
+    mass: 70
+    initial_velocity: 15
+    stopping_distance: 0.5
+  expect:
+    impulse_n_s: -1050.0
+    change_in_momentum: -1050.0
+    delta_v_m_s: -15.0
+    kinetic_energy_change_j: -7875.0
+    contact_time_s: 0.06666666667
+    average_force_n: -15750.0
+    average_acceleration_m_s2: -225.0
+    average_acceleration_g: 22.94361479
+  source: a = v²/(2d) = 225 m/s², 22.9 g
+- tool: physics.drag
+  args:
+    mass: 80
+    drag_coefficient: 1.0
+    area: 0.7
+    fall_time: 10
+    fall_distance: 1000
+  expect:
+    drag_constant_kg_m: 0.42875
+    terminal_velocity_m_s: 42.77630471
+    terminal_velocity_km_h: 153.994697
+    time_to_95_percent_terminal_s: 7.99017143
+    fall:
+      time_s: 10.0
+      speed_m_s: 41.91223761
+      distance_m: 300.3235607
+      speed_without_drag_m_s: 98.0665
+      distance_without_drag_m: 490.3325
+    fall_distance:
+      distance_m: 1000.0
+      time_s: 26.40089087
+      impact_speed_m_s: 42.77583147
+      impact_speed_without_drag_m_s: 140.0474919
+      time_without_drag_s: 14.28086981
+    notes:
+    - Quadratic drag holds at high Reynolds number (about 1e3 to 2e5 for a sphere); for tiny particles
+      or very slow motion use Stokes' law (physics.viscous_flow).
+  source: 'Skydiver: v_t = √(2mg/(ρCdA)) = 42.8 m/s'
+- tool: physics.rocket
+  args:
+    wet_mass: 100000
+    dry_mass: 20000
+    specific_impulse: 300
+    mass_flow_rate: 500
+  expect:
+    exhaust_velocity_m_s: 2941.995
+    specific_impulse_s: 300.0
+    mass_ratio: 5.0
+    delta_v_m_s: 4734.958291
+    propellant_fraction: 0.8
+    wet_mass_kg: 100000.0
+    dry_mass_kg: 20000.0
+    propellant_mass_kg: 80000.0
+    thrust_n: 1470997.5
+    burn_time_s: 160.0
+    initial_thrust_to_weight: 1.5
+    notes:
+    - 'Ideal: no gravity or drag losses (a launch to low Earth orbit needs about 9.3-10 km/s including
+      losses, versus 7.8 km/s orbital speed).'
+  source: Δv = 2942 ln 5 = 4735 m/s
+- tool: physics.orbital_transfer
+  args:
+    periapsis_altitude_m: 300000
+    apoapsis_altitude_m: 35786000
+  expect:
+    ellipse:
+      periapsis_radius_m: 6678100.0
+      apoapsis_radius_m: 42164100.0
+      semi_major_axis_m: 24421100.0
+      eccentricity: 0.7265438494
+      period_s: 37980.33696
+      period_h: 10.5500936
+      speed_at_periapsis_m_s: 10151.52375
+      speed_at_apoapsis_m_s: 1607.834408
+      specific_energy_j_kg: -8160984.595
+    hohmann_transfer:
+      from_radius_m: 6678100.0
+      to_radius_m: 42164100.0
+      circular_speed_1_m_s: 7725.781634
+      circular_speed_2_m_s: 3074.662638
+      burn_1_m_s: 2425.74212
+      burn_2_m_s: 1466.82823
+      total_delta_v_m_s: 3892.570349
+      transfer_time_s: 18990.16848
+      transfer_time_h: 5.2750468
+    escape_speed_at_r1_m_s: 10925.90517
+  source: 'LEO to GEO Hohmann: 2.43 + 1.47 = 3.89 km/s, 5.28 h'
+- tool: physics.damped_oscillator
+  args:
+    mass: 1
+    stiffness: 100
+    damping: 2
+    drive_amplitude: 10
+    drive_frequency_hz: 1.5
+    initial_displacement: 0.1
+    at_time: 1
+  expect:
+    natural_frequency_rad_s: 10.0
+    natural_frequency_hz: 1.591549431
+    period_s: 0.6283185307
+    critical_damping: 20.0
+    damping_coefficient: 2.0
+    damping_ratio: 0.1
+    regime: underdamped
+    damped_frequency_rad_s: 9.949874371
+    damped_frequency_hz: 1.583571689
+    logarithmic_decrement: 0.6314838834
+    quality_factor: 5.0
+    decay_time_constant_s: 1.0
+    settling_time_2_percent_s: 4.0
+    displacement_at_time_m: -0.03368516806
+    driven:
+      frequency_ratio: 0.9424777961
+      static_deflection_m: 0.1
+      magnification: 4.563621624
+      amplitude_m: 0.4563621624
+      phase_lag_deg: 59.34156426
+      transmissibility: 4.643988041
+      resonant_frequency_hz: 1.575553553
+      peak_magnification: 5.025189076
+  source: ωn = 10, ζ = 0.1, Q = 5
+- tool: physics.bernoulli
+  args:
+    pressure_1: 200000
+    velocity_1: 2
+    area_1: 0.01
+    area_2: 0.005
+  expect:
+    pressure_1_pa: 200000.0
+    pressure_2_pa: 194012.0
+    velocity_1_m_s: 2.0
+    velocity_2_m_s: 4.0
+    total_head_m: 20.63913789
+    dynamic_pressure_1_pa: 1996.0
+    dynamic_pressure_2_pa: 7984.0
+    flow_rate_m3_s: 0.02
+    notes:
+    - 'Ideal: steady, incompressible, inviscid flow along one streamline; real meters use a discharge
+      coefficient (about 0.98 Venturi, 0.61 orifice). Use gauge or absolute pressures consistently.'
+  source: Continuity v2 = 4; ΔP = ½ 998 (16 - 4) = 5988
+- tool: physics.bernoulli
+  args:
+    pressure_1: 120000
+    pressure_2: 100000
+    area_1: 0.01
+    area_2: 0.0025
+  expect:
+    pressure_1_pa: 120000.0
+    pressure_2_pa: 100000.0
+    velocity_1_m_s: 1.634628609
+    velocity_2_m_s: 6.538514434
+    total_head_m: 12.39735142
+    dynamic_pressure_1_pa: 1333.333333
+    dynamic_pressure_2_pa: 21333.33333
+    flow_rate_m3_s: 0.01634628609
+    notes:
+    - 'Ideal: steady, incompressible, inviscid flow along one streamline; real meters use a discharge
+      coefficient (about 0.98 Venturi, 0.61 orifice). Use gauge or absolute pressures consistently.'
+  source: 'Venturi: v2 = √(2ΔP/(ρ(1 - 1/16)))'
+- tool: physics.bernoulli
+  args:
+    pressure_1: 101325
+    pressure_2: 101325
+    velocity_1: 0
+    height_1: 5
+  expect:
+    velocity_2_m_s: 9.902853124
+  source: Torricelli √(2g·5) = 9.90
+- tool: physics.viscous_flow
+  args:
+    mode: poiseuille
+    radius: 0.001
+    length: 1
+    pressure_drop: 1000
+  expect:
+    flow_rate_m3_s: 3.919152512e-07
+    flow_rate_l_min: 0.02351491507
+    pressure_drop_pa: 1000.0
+    hydraulic_resistance_pa_s_m3: 2551572048.0
+    mean_velocity_m_s: 0.124750499
+    max_velocity_m_s: 0.249500998
+    wall_shear_stress_pa: 0.5
+    reynolds_number: 248.504986
+    laminar: true
+  source: Q = πr⁴ΔP/(8μL) = 3.92e-7
+- tool: physics.viscous_flow
+  args:
+    mode: stokes_settling
+    radius: 1.0e-05
+    particle_density: 2650
+  expect:
+    settling_velocity_m_s: 0.0003592944289
+    direction: sinks
+    drag_force_at_terminal_n: 6.786085511e-11
+    reynolds_number: 0.007157202396
+    stokes_valid: true
+  source: 'Sand grain: 2·1652·g·1e-10/(9·1.002e-3)'
+- tool: physics.gas_process
+  args:
+    process: isothermal
+    moles: 1
+    initial_temperature: 300
+    initial_volume: 0.01
+    final_volume: 0.02
+  expect:
+    process: isothermal
+    gamma: 1.4
+    cv_j_mol_k: 20.78615655
+    cp_j_mol_k: 29.10061916
+    moles: 1.0
+    initial:
+      pressure_pa: 249433.8785
+      volume_m3: 0.01
+      temperature_k: 300.0
+    final:
+      pressure_pa: 124716.9393
+      volume_m3: 0.02
+      temperature_k: 300.0
+    work_by_gas_j: 1728.943896
+    heat_added_j: 1728.943896
+    internal_energy_change_j: 0.0
+    entropy_change_j_k: 5.763146322
+    sign_convention: W > 0 when the gas expands and does work; Q > 0 when heat flows into the gas
+  source: W = RT ln 2 = 1728.9 J
+- tool: physics.gas_process
+  args:
+    process: adiabatic
+    moles: 1
+    initial_pressure: 101325
+    initial_temperature: 300
+    final_volume: 0.0123
+  expect:
+    process: adiabatic
+    gamma: 1.4
+    cv_j_mol_k: 20.78615655
+    cp_j_mol_k: 29.10061916
+    moles: 1.0
+    initial:
+      pressure_pa: 101325.0
+      volume_m3: 0.02461720982
+      temperature_k: 300.0
+    final:
+      pressure_pa: 267660.2102
+      volume_m3: 0.0123
+      temperature_k: 395.9631232
+    work_by_gas_j: -1994.7045
+    heat_added_j: 0.0
+    internal_energy_change_j: 1994.7045
+    entropy_change_j_k: 0.0
+    sign_convention: W > 0 when the gas expands and does work; Q > 0 when heat flows into the gas
+  source: Q = 0, W = -ΔU
+- tool: physics.gas_cycle
+  args:
+    cycle: otto
+    compression_ratio: 8
+    cold_k: 300
+  expect:
+    cycle: otto
+    gamma: 1.4
+    temperature_after_compression_k: 689.219013
+    thermal_efficiency: 0.5647247184
+    thermal_efficiency_percent: 56.47247184
+    notes:
+    - 'Air-standard assumptions: ideal gas with constant specific heats, reversible processes. Real engines
+      reach roughly half to two thirds of these values.'
+  source: 1 - 8^-0.4 = 56.5%
+- tool: physics.gas_cycle
+  args:
+    cycle: diesel
+    compression_ratio: 18
+    cutoff_ratio: 2
+  expect:
+    cycle: diesel
+    gamma: 1.4
+    thermal_efficiency: 0.6315775314
+    thermal_efficiency_percent: 63.15775314
+    notes:
+    - 'Air-standard assumptions: ideal gas with constant specific heats, reversible processes. Real engines
+      reach roughly half to two thirds of these values.'
+  source: Textbook 63.2%
+- tool: physics.gas_cycle
+  args:
+    cycle: brayton
+    pressure_ratio: 10
+    cold_k: 300
+    hot_k: 1400
+  expect:
+    cycle: brayton
+    gamma: 1.4
+    compressor_exit_temperature_k: 579.2093187
+    turbine_exit_temperature_k: 725.1264551
+    back_work_ratio: 0.4137209419
+    thermal_efficiency: 0.4820525321
+    thermal_efficiency_percent: 48.20525321
+    carnot_limit_percent: 78.57142857
+    notes:
+    - 'Air-standard assumptions: ideal gas with constant specific heats, reversible processes. Real engines
+      reach roughly half to two thirds of these values.'
+  source: 1 - 10^(-0.4/1.4) = 48.2%
+- tool: physics.kinetic_theory
+  args:
+    temperature_k: 300
+    gas: nitrogen
+  expect:
+    molar_mass_g_mol: 28.0134
+    rms_speed_m_s: 516.8391886
+    mean_speed_m_s: 476.173109
+    most_probable_speed_m_s: 421.9974304
+    mean_kinetic_energy_per_molecule_j: 6.2129205e-21
+    mean_kinetic_energy_ev: 0.03877799968
+    translational_energy_per_mole_j: 3741.508178
+    number_density_per_m3: 2.446313292e+25
+    molecule_mass_kg: 4.65173451e-26
+    molecular_diameter_m: 3.64e-10
+    mean_free_path_m: 6.944169087e-08
+    collision_frequency_hz: 6857164666.0
+    speed_of_sound_m_s: 353.0683813
+    gamma_used: 1.4
+  source: N2 v_rms = √(3RT/M) = 517 m/s
+- tool: physics.thermal_expansion
+  args:
+    temperature_change: 40
+    material: steel
+    length: 100
+  expect:
+    linear_coefficient: 1.2e-05
+    volume_coefficient: 3.6e-05
+    length_change_m: 0.048
+    final_length_m: 100.048
+    notes:
+    - Coefficients are typical near room temperature and vary with alloy and temperature; water is anomalous
+      below 4 °C.
+  source: 12e-6 × 100 × 40 = 48 mm
+- tool: physics.newton_cooling
+  args:
+    initial_temperature: 90
+    ambient_temperature: 20
+    known_time: 10
+    known_temperature: 60
+    target_temperature: 40
+  expect:
+    cooling_constant: 0.05596157879
+    half_life_of_difference: 12.38612626
+    time_constant: 17.86940293
+    time_to_target: 22.38612626
+    notes:
+    - Assumes a lumped body (Biot number under 0.1) and a constant ambient temperature; time units follow
+      those of k.
+  source: k = ln(70/40)/10; t = ln(70/20)/k = 22.39
+- tool: physics.standing_waves
+  args:
+    system: string
+    length: 0.65
+    tension: 70
+    linear_density: 0.0004
+    harmonics: 3
+    beat_with_hz: 330
+  expect:
+    wave_speed_m_s: 418.3300133
+    effective_length_m: 0.65
+    fundamental_hz: 321.7923179
+    modes:
+    - harmonic: 1
+      frequency_hz: 321.7923179
+      wavelength_m: 1.3
+    - harmonic: 2
+      frequency_hz: 643.5846358
+      wavelength_m: 0.65
+    - harmonic: 3
+      frequency_hz: 965.3769537
+      wavelength_m: 0.4333333333
+    allowed_harmonics: all
+    beat_frequency_hz: 8.207682102
+  source: v = √(70/0.0004) = 418.3; f1 = 321.8 Hz
+- tool: physics.standing_waves
+  args:
+    system: closed_pipe
+    length: 0.25
+    harmonics: 3
+  expect:
+    wave_speed_m_s: 343.0
+    effective_length_m: 0.25
+    fundamental_hz: 343.0
+    modes:
+    - harmonic: 1
+      frequency_hz: 343.0
+      wavelength_m: 1.0
+    - harmonic: 3
+      frequency_hz: 1029.0
+      wavelength_m: 0.3333333333
+    - harmonic: 5
+      frequency_hz: 1715.0
+      wavelength_m: 0.2
+    allowed_harmonics: odd only
+  source: Odd harmonics of 343/(4·0.25) = 343 Hz
+- tool: physics.sound_level
+  args:
+    source_power_w: 1
+    distance_m: 10
+    new_distance_m: 20
+    add_levels_db:
+    - 80
+    - 80
+    - 80
+    air_temperature_c: 20
+  expect:
+    intensity_w_m2: 0.0007957747155
+    level_db: 89.00790136
+    pressure_amplitude_rms_pa: 0.5734925369
+    at_new_distance:
+      distance_m: 20.0
+      intensity_w_m2: 0.0001989436789
+      level_db: 82.98730145
+      change_db: -6.020599913
+    combined_level_db: 84.77121255
+    speed_of_sound_m_s: 343.2146227
+    notes:
+    - Reference intensity 1e-12 W/m²; pressure uses air impedance about 413 Pa s/m (20 °C). Adding levels
+      assumes incoherent sources.
+  source: 89.0 dB, -6.02 dB per doubling, 3 x 80 dB = 84.77 dB
+- tool: physics.interference
+  args:
+    setup: double_slit
+    slit_separation_m: 0.0001
+    wavelength_nm: 600
+    screen_distance_m: 2
+    orders: 2
+  expect:
+    setup: double_slit
+    wavelength_nm: 600.0
+    bright_fringes:
+    - order: 0
+      angle_deg: 0.0
+      position_m: 0.0
+    - order: 1
+      angle_deg: 0.3437767398
+      position_m: 0.01200021601
+    - order: 2
+      angle_deg: 0.6875658564
+      position_m: 0.02400172819
+    dark_fringes:
+    - order: 0
+      angle_deg: 0.1718875964
+      position_m: 0.006000027
+    - order: 1
+      angle_deg: 0.5156689773
+      position_m: 0.01800072904
+    - order: 2
+      angle_deg: 0.8594689248
+      position_m: 0.03000337557
+    fringe_spacing_small_angle_m: 0.012
+  source: Fringe spacing λL/d = 12 mm
+- tool: physics.interference
+  args:
+    setup: grating
+    lines_per_mm: 600
+    wavelength_nm: 500
+  expect:
+    setup: grating
+    wavelength_nm: 500.0
+    line_spacing_m: 1.666666667e-06
+    maxima:
+    - order: 0
+      angle_deg: 0.0
+    - order: 1
+      angle_deg: 17.45760312
+    - order: 2
+      angle_deg: 36.86989765
+    - order: 3
+      angle_deg: 64.15806724
+    highest_order: 3
+  source: 'sin θ = m λ/d: orders up to 3'
+- tool: physics.interference
+  args:
+    setup: thin_film
+    film_thickness_nm: 100
+    film_index: 1.38
+    index_below: 1.52
+    wavelength_nm: 552
+  expect:
+    setup: thin_film
+    wavelength_nm: 552.0
+    phase_flips: 2
+    reflected_strongly_nm_visible: []
+    cancelled_in_reflection_nm_visible:
+    - 552.0
+    condition: 2nt = mλ constructive
+    quarter_wave_thickness_nm: 100.0
+    note: anti-reflection at 552 nm needs t = λ/(4n) = 100 nm and ideally n = √(n_above n_below) = 1.233
+  source: MgF2 quarter-wave coating cancels 552 nm
+- tool: physics.interference
+  args:
+    setup: resolution
+    aperture_diameter_m: 2.4
+    wavelength_nm: 550
+  expect:
+    setup: resolution
+    wavelength_nm: 550.0
+    angular_resolution_rad: 2.795833333e-07
+    angular_resolution_arcsec: 0.05766820208
+  source: 'Hubble: 1.22 λ/D = 0.058 arcsec'
+- tool: physics.polarization
+  args:
+    n2: 1.5
+    incidence_deg: 56.31
+    polarizer_angles_deg:
+    - 0
+    - 45
+    - 90
+  expect:
+    brewster_angle_deg: 56.30993247
+    fresnel:
+      refraction_angle_deg: 33.69009754
+      reflectance_s: 0.147929459
+      reflectance_p: 5.031264376e-13
+      reflectance_unpolarized: 0.0739647295
+      transmittance_unpolarized: 0.9260352705
+    malus:
+      steps:
+      - polarizer: 1
+        axis_deg: 0.0
+        intensity_after: 0.5
+      - polarizer: 2
+        axis_deg: 45.0
+        intensity_after: 0.25
+      - polarizer: 3
+        axis_deg: 90.0
+        intensity_after: 0.125
+      transmitted_intensity: 0.125
+      transmitted_fraction: 0.125
+  source: 'Brewster 56.31°: Rp ≈ 0; 1/2 · 1/2 · 1/2 = 1/8'
+- tool: physics.lens_system
+  args:
+    mode: lensmaker
+    refractive_index: 1.5
+    radius_1: 0.2
+    radius_2: -0.2
+  expect:
+    mode: lensmaker
+    focal_length_m: 0.2
+    power_diopters: 5.0
+    type: converging
+  source: 1/f = 0.5 (5 + 5) = 5 D
+- tool: physics.lens_system
+  args:
+    mode: two_lenses
+    focal_length_1: 0.1
+    focal_length_2: 0.05
+    separation: 0.4
+    object_distance: 0.15
+  expect:
+    mode: two_lenses
+    combined_focal_length_m: -0.02
+    combined_power_diopters: -50.0
+    image_1_distance_m: 0.3
+    magnification_1: -2.0
+    object_2_distance_m: 0.1
+    virtual_object_for_lens_2: false
+    final_image_distance_from_lens_2_m: 0.1
+    total_magnification: 2.0
+    final_image: real, upright
+  source: 'First image at 0.3 m (m = -2), 0.1 m in front of lens 2: final image 0.1 m beyond, m2 = -1'
+- tool: physics.lens_system
+  args:
+    mode: microscope
+    focal_length_1: 0.004
+    focal_length_2: 0.025
+    tube_length: 0.16
+  expect:
+    mode: microscope
+    objective_magnification: -40.0
+    eyepiece_magnification: 10.0
+    total_magnification: -400.0
+  source: -(160/4) × (250/25) = -400
+- tool: physics.point_charges
+  args:
+    charges:
+    - q: 1.0e-06
+      x: 0
+    - q: -1.0e-06
+      x: 0.1
+    field_point:
+    - 0.05
+    - 0
+  expect:
+    forces:
+    - charge: 1
+      force_n:
+      - 0.8987551786
+      - 0.0
+      - 0.0
+      magnitude_n: 0.8987551786
+      direction_deg_xy: 0.0
+    - charge: 2
+      force_n:
+      - -0.8987551786
+      - 0.0
+      - 0.0
+      magnitude_n: 0.8987551786
+      direction_deg_xy: 180.0
+    potential_energy_j: -0.08987551786
+    field_at_point:
+      e_field_n_c:
+      - 7190041.429
+      - 0.0
+      - 0.0
+      magnitude_n_c: 7190041.429
+      potential_v: 0.0
+  source: 'Dipole: F = k q²/0.01 = 0.899 N; E at midpoint 2kq/0.05²'
+- tool: physics.capacitor
+  args:
+    plate_area: 0.01
+    separation: 0.001
+    voltage: 100
+  expect:
+    capacitance_f: 8.854187819e-11
+    capacitance_pf: 88.54187819
+    voltage_v: 100.0
+    charge_c: 8.854187819e-09
+    energy_j: 4.427093909e-07
+    electric_field_v_m: 100000.0
+    energy_density_j_m3: 0.04427093909
+    surface_charge_density_c_m2: 8.854187819e-07
+  source: C = ε0 A/d = 88.5 pF
+- tool: physics.magnetic_field
+  args:
+    source: solenoid
+    current: 2
+    turns: 1000
+    length: 0.5
+  expect:
+    field_t: 0.005026548245
+    field_gauss: 50.26548245
+    field_mt: 5.026548245
+    turns_per_meter: 2000.0
+    notes:
+    - Ideal long solenoid (length much greater than radius), field inside.
+    earth_field_comparison: 100.5309649
+  source: μ0 · 2000 · 2 = 5.03 mT
+- tool: physics.magnetic_field
+  args:
+    source: parallel_wires
+    current: 1
+    current_2: 1
+    distance: 1
+  expect:
+    force_per_length_n_m: 2.0e-07
+    interaction: attract
+    field_of_wire_1_at_wire_2_t: 2.0e-07
+  source: 2e-7 N/m (the old ampere definition)
+- tool: physics.charged_particle
+  args:
+    particle: electron
+    accelerating_voltage: 1000
+    b_field_t: 0.01
+  expect:
+    mass_kg: 9.1093837139e-31
+    charge_c: -1.602176634e-19
+    kinetic_energy_j: 1.602176634e-16
+    kinetic_energy_ev: 1000.0
+    speed_classical_m_s: 18755372.61
+    speed_m_s: 18727896.62
+    fraction_of_c: 0.06246953892
+    lorentz_factor: 1.001956951
+    momentum_kg_m_s: 1.709334516e-23
+    cyclotron_frequency_hz_nonrelativistic: 279924898.3
+    magnetic_force_n: 3.000539837e-14
+    radius_m: 0.01066882689
+    period_s: 3.579377744e-09
+    frequency_hz: 279378168.9
+  source: '1 keV electron in 10 mT: r = 1.07 cm'
+- tool: physics.charged_particle
+  args:
+    particle: proton
+    speed: 1000000.0
+    b_field_t: 0.5
+    e_field_v_m: 500000.0
+  expect:
+    mass_kg: 1.67262192595e-27
+    charge_c: 1.602176634e-19
+    speed_m_s: 1000000.0
+    fraction_of_c: 0.003335640952
+    lorentz_factor: 1.000005563
+    momentum_kg_m_s: 1.672631231e-21
+    cyclotron_frequency_hz_nonrelativistic: 7622593.219
+    magnetic_force_n: 8.01088317e-14
+    radius_m: 0.02087948602
+    period_s: 1.311896798e-07
+    frequency_hz: 7622550.812
+    velocity_selector_speed_m_s: 1000000.0
+    passes_undeflected: true
+    electric_force_n: 8.01088317e-14
+    acceleration_m_s2: 47894165720000.0
+  source: Velocity selector E/B = 1e6 m/s
+- tool: physics.induction
+  args:
+    mode: faraday
+    turns: 100
+    b_initial_t: 0
+    b_final_t: 0.5
+    area_m2: 0.01
+    time_s: 0.1
+    resistance_ohm: 10
+  expect:
+    mode: faraday
+    flux_change_wb: 0.005
+    emf_v: -5.0
+    induced_current_a: -0.5
+    charge_moved_c: 0.05
+    notes:
+    - 'The minus sign is Lenz''s law: the induced current opposes the change.'
+  source: EMF = -100 · 0.005/0.1 = -5 V
+- tool: physics.induction
+  args:
+    mode: rl_circuit
+    inductance_h: 0.5
+    resistance_ohm: 10
+    voltage_v: 12
+    time_s: 0.05
+  expect:
+    mode: rl_circuit
+    time_constant_s: 0.05
+    final_current_a: 1.2
+    final_energy_j: 0.36
+    current_rising_at_time_a: 0.7585446706
+    current_decaying_at_time_a: 0.4414553294
+    time_to_99_percent_s: 0.2302585093
+  source: τ = 0.05 s; I = 1.2 (1 - 1/e)
+- tool: physics.induction
+  args:
+    mode: transformer
+    turns: 500
+    secondary_turns: 50
+    voltage_v: 120
+    primary_current_a: 1
+  expect:
+    mode: transformer
+    turns_ratio_secondary_to_primary: 0.1
+    secondary_voltage_v: 12.0
+    type: step-down
+    secondary_current_a: 10.0
+    power_w: 120.0
+    notes:
+    - 'Ideal transformer: no losses, Vp Ip = Vs Is.'
+  source: 120 V to 12 V, 10 A
+- tool: physics.resistivity
+  args:
+    material: copper
+    length_m: 100
+    diameter_m: 0.002
+    current_a: 10
+  expect:
+    resistivity_ohm_m: 1.68e-08
+    temperature_coefficient: 0.00404
+    area_m2: 3.141592654e-06
+    conductivity_s_m: 59523809.52
+    resistance_ohm: 0.5347606088
+    resistance_per_km_ohm: 5.347606088
+    voltage_drop_v: 5.347606088
+    power_w: 53.47606088
+    current_density_a_mm2: 3.183098862
+    notes:
+    - Handbook values; alloys and purity change them. The linear temperature model is good within about
+      ±100 °C of 20 °C.
+  source: 1.68e-8 × 100 / 3.14e-6 = 0.535 Ω
+- tool: physics.photoelectric
+  args:
+    wavelength_nm: 400
+    metal: sodium
+  expect:
+    frequency_hz: 749481145000000.0
+    wavelength_nm: 400.0
+    photon_energy_j: 4.966114643e-19
+    photon_energy_ev: 3.099604961
+    photon_momentum_kg_m_s: 1.656517537e-27
+    work_function_ev: 2.36
+    threshold_frequency_hz: 570645461100000.0
+    threshold_wavelength_nm: 525.356773
+    emits_electrons: true
+    max_kinetic_energy_ev: 0.7396049608
+    max_kinetic_energy_j: 1.184977787e-19
+    stopping_voltage_v: 0.7396049608
+    max_electron_speed_m_s: 510065.0946
+  source: 3.10 eV - 2.36 eV = 0.74 eV
+- tool: physics.photoelectric
+  args:
+    wavelength_nm: 600
+    metal: copper
+  expect:
+    frequency_hz: 499654096700000.0
+    wavelength_nm: 600.0
+    photon_energy_j: 3.310743095e-19
+    photon_energy_ev: 2.066403307
+    photon_momentum_kg_m_s: 1.104345025e-27
+    work_function_ev: 4.65
+    threshold_frequency_hz: 1124364998000000.0
+    threshold_wavelength_nm: 266.6326848
+    emits_electrons: false
+  source: 'Below threshold: no emission'
+- tool: physics.matter_waves
+  args:
+    mode: de_broglie
+    accelerating_voltage: 100
+  expect:
+    mode: de_broglie
+    mass_kg: 9.1093837139e-31
+    momentum_kg_m_s: 5.403012087e-24
+    kinetic_energy_ev: 100.0
+    wavelength_m: 1.226365968e-10
+    wavelength_nm: 0.1226365968
+    wavelength_pm: 122.6365968
+    wavelength_nonrelativistic_m: 1.226425965e-10
+  source: '100 eV electron: 0.1226 nm'
+- tool: physics.matter_waves
+  args:
+    mode: compton
+    scattering_angle_deg: 90
+    incident_wavelength_pm: 71
+  expect:
+    mode: compton
+    compton_wavelength_pm: 2.426310235
+    wavelength_shift_pm: 2.426310235
+    scattered_wavelength_pm: 73.42631024
+    incident_photon_ev: 17462.56316
+    scattered_photon_ev: 16885.52755
+    electron_kinetic_energy_ev: 577.0356102
+  source: Shift = h/(m_e c) = 2.426 pm at 90°
+- tool: physics.hydrogen_atom
+  args:
+    n_upper: 3
+    n_lower: 2
+    series_lines: 3
+    level: 1
+  expect:
+    atomic_number: 1
+    rydberg_energy_ev: 13.59828726
+    level:
+      n: 1
+      energy_ev: -13.59828726
+      orbit_radius_m: 5.294654095e-11
+      ionization_energy_ev: 13.59828726
+    transition:
+      n_upper: 3
+      n_lower: 2
+      photon_energy_ev: 1.888651009
+      wavelength_nm: 656.4696063
+      frequency_hz: 456673782200000.0
+      series: Balmer (visible)
+      line_name: H-alpha (red)
+    series_lines:
+    - n_upper: 3
+      n_lower: 2
+      photon_energy_ev: 1.888651009
+      wavelength_nm: 656.4696063
+      frequency_hz: 456673782200000.0
+    - n_upper: 4
+      n_lower: 2
+      photon_energy_ev: 2.549678862
+      wavelength_nm: 486.2737825
+      frequency_hz: 616509605900000.0
+    - n_upper: 5
+      n_lower: 2
+      photon_energy_ev: 2.855640325
+      wavelength_nm: 434.1730201
+      frequency_hz: 690490758600000.0
+    series_limit_nm: 364.7053369
+  source: H-alpha 656.47 nm (vacuum, reduced mass)
+- tool: physics.quantum_well
+  args:
+    system: infinite_well
+    width_nm: 1
+  expect:
+    ground_state_ev: 0.3760301621
+    levels:
+    - n: 1
+      energy_ev: 0.3760301621
+    - n: 2
+      energy_ev: 1.504120648
+    - n: 3
+      energy_ev: 3.384271459
+    - n: 4
+      energy_ev: 6.016482594
+    transition_2_to_1:
+      energy_ev: 1.128090486
+      wavelength_nm: 1099.06253
+  source: 'Electron in 1 nm box: E1 = h²/(8mL²) = 0.376 eV'
+- tool: physics.quantum_well
+  args:
+    system: tunneling
+    width_nm: 1
+    energy_ev: 1
+    barrier_ev: 2
+  expect:
+    regime: tunneling (E < V)
+    decay_constant_per_m: 5123167223.0
+    kappa_a: 5.123167223
+    transmission_probability: 0.0001419392997
+    thick_barrier_estimate: 0.000141949374
+    reflection_probability: 0.9998580607
+  source: κa = 5.12, T ≈ 1.4e-4
+- tool: physics.nuclear_binding
+  args:
+    isotope: Fe-56
+  expect:
+    isotope:
+      isotope: Fe-56
+      protons: 26
+      neutrons: 30
+      atomic_mass_u: 55.93493554
+      mass_defect_u: 0.5284627798
+      binding_energy_mev: 492.2599634
+      binding_energy_per_nucleon_mev: 8.790356489
+  source: 8.79 MeV per nucleon
+- tool: physics.nuclear_binding
+  args:
+    nuclides_in:
+    - H-2
+    - H-3
+    nuclides_out:
+    - He-4
+    - n
+  expect:
+    reaction:
+      equation: H-2 + H-3 -> He-4 + n
+      mass_difference_u: 0.01888288897
+      q_value_mev: 17.58929974
+      q_value_j: 2.818116505e-12
+      kind: exothermic (releases energy)
+      energy_per_kg_reactant_j: 337387367700000.0
+  source: D-T fusion Q = 17.59 MeV
+- tool: physics.nuclear_binding
+  args:
+    nuclides_in:
+    - U-238
+    nuclides_out:
+    - Th-234
+    - He-4
+  expect:
+    reaction:
+      equation: U-238 -> Th-234 + He-4
+      mass_difference_u: 0.00458384587
+      q_value_mev: 4.2698254
+      q_value_j: 6.841014488e-13
+      kind: exothermic (releases energy)
+      energy_per_kg_reactant_j: 1730620288000.0
+  source: Alpha decay Q = 4.27 MeV
+- tool: physics.nuclear_binding
+  args:
+    nuclides_in:
+    - H-2
+    nuclides_out:
+    - He-4
+  error: invalid_input
+  source: 'Error: nucleon number not conserved'
+- tool: physics.radiation_shielding
+  args:
+    initial_intensity: 100
+    half_value_layer: 0.65
+    thickness: 2
+    target_intensity: 1
+    distance: 1
+    new_distance: 2
+  expect:
+    after_distance_change: 25.0
+    distance_factor: 0.25
+    attenuation_coefficient: 1.066380278
+    half_value_layer: 0.65
+    tenth_value_layer: 2.159253262
+    transmitted_fraction: 0.1185096893
+    transmitted_intensity: 2.962742232
+    half_value_layers: 3.076923077
+    thickness_needed: 3.018506523
+    notes:
+    - 'Narrow-beam attenuation; broad beams through thick shields transmit more (buildup). HVL depends
+      on the material and photon energy (e.g. lead at 662 keV about 0.65 cm): take it from NIST XCOM or
+      the source''s data sheet.'
+  source: Inverse square to 25, then 2^(-2/0.65)
+- tool: physics.stellar
+  args:
+    parallax_arcsec: 0.7687
+    apparent_magnitude: -0.27
+  expect:
+    distance_from_parallax_pc: 1.300897619
+    distance_pc: 1.300897619
+    distance_ly: 4.242960553
+    distance_m: 4.01415062e+16
+    distance_modulus: -4.428784405
+    absolute_magnitude: 4.158784405
+  source: 'Alpha Centauri: 1.30 pc, 4.24 ly'
+- tool: physics.stellar
+  args:
+    radius_solar: 1
+    temperature_k: 5772
+    distance_pc: 4.848e-06
+    mass_solar: 1
+  expect:
+    distance_pc: 4.848e-06
+    distance_ly: 1.581206119e-05
+    distance_m: 149593649200.0
+    distance_modulus: -31.57218694
+    luminosity_from_radius_temperature_solar: 1.0
+    luminosity_w: 3.828e+26
+    absolute_bolometric_magnitude: 4.74
+    flux_at_earth_w_m2: 1361.243291
+    peak_wavelength_nm: 502.0394932
+    schwarzschild_radius_m: 2953.250075
+    schwarzschild_radius_km: 2.953250075
+  source: 'Sun at 1 AU: flux 1361 W/m²; Schwarzschild radius 2.95 km'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '972'
+  expect:
+    value: CMLXXII
+  source: 'roman README (https://pypi.org/pypi/roman/json): ''roman 972'' prints CMLXXII; table: 900 CM
+    + 50 L + 10 X + 10 X + 2 I'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: CMLXXII
+  expect:
+    value: '972'
+  source: 'roman README (https://pypi.org/pypi/roman/json): ''roman -r CMLXXII'' prints 972'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '1999'
+  expect:
+    value: MCMXCIX
+  source: 'roman __init__.py romanNumeralMap (fixtures/roman): 1000 M + 900 CM + 90 XC + 9 IX (greedy
+    toRoman)'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: MCMXCIX
+  expect:
+    value: '1999'
+  source: 'roman __init__.py fromRoman (fixtures/roman): sums M+CM+XC+IX'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: xiv
+  expect:
+    value: '14'
+  source: 'roman __init__.py fromRoman (fixtures/roman): s.upper() before parsing; X + IV'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: ' IV '
+  expect:
+    value: '4'
+  source: 'roman __init__.py fromRoman (fixtures/roman): s.strip() then IV = 4'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: IIII
+  error: invalid_numeral
+  source: 'roman __init__.py classical regex (fixtures/roman): I{0,3} forbids four I''s'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '0'
+  error: out_of_range
+  source: 'spec decision, ticket #8 (no zero in classical numerals). Reference package maps 0 to ''N''
+    (roman __init__.py special case), not followed.'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '4000'
+  error: out_of_range
+  source: 'spec decision, ticket #8 (range 1-3999). Reference package accepts up to 4999 with M{0,4},
+    not followed.'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '12.5'
+  error: invalid_input
+  source: 'spec edge case, ticket #8: non-integer input is a deterministic error (roman toRoman raises
+    NotIntegerError)'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: ''
+  error: invalid_numeral
+  source: 'roman __init__.py fromRoman (fixtures/roman): blank input raises InvalidRomanNumeralError'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '3999'
+  expect:
+    value: MMMCMXCIX
+  source: 'roman romanNumeralMap greedy: 3x M + CM + XC + IX; upper bound of spec range (M{0,3})'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: MMMCMXCIX
+  expect:
+    value: '3999'
+  source: 'roman fromRoman: 3000+900+90+9'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '1'
+  expect:
+    value: I
+  source: 'roman romanNumeralMap: I = 1 (lower bound)'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '4'
+  expect:
+    value: IV
+  source: 'roman romanNumeralMap: IV = 4'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '9'
+  expect:
+    value: IX
+  source: 'roman romanNumeralMap: IX = 9'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '444'
+  expect:
+    value: CDXLIV
+  source: 'roman romanNumeralMap: CD 400 + XL 40 + IV 4'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '3888'
+  expect:
+    value: MMMDCCCLXXXVIII
+  source: 'roman romanNumeralMap greedy: longest classical numeral under 4000'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: "  mcmxcix\t"
+  expect:
+    value: '1999'
+  source: 'roman fromRoman: strip() then upper()'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '-1'
+  error: out_of_range
+  source: 'roman toRoman: -1 fails (-1 < n < 5000); an integer, so out of range, not non-integer'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '99999'
+  error: out_of_range
+  source: roman toRoman range check; spec range 1-3999
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '4999'
+  error: out_of_range
+  source: roman accepts 4999 (M{0,4}); spec decision 1-3999 does not
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: abc
+  error: invalid_input
+  source: 'spec edge case: non-integer input (roman main(): int(''abc'') fails)'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: '3.5'
+  error: invalid_input
+  source: 'spec edge case: non-integer input (roman toRoman NotIntegerError)'
+- tool: math.convert_roman_numeral
+  args:
+    direction: to_roman
+    value: ''
+  error: invalid_input
+  source: 'spec edge case: non-integer input (int('''') fails in roman main())'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: N
+  error: invalid_numeral
+  source: 'spec decision: zero is an error; reference maps N to 0, not followed; ''N'' fails the classical
+    regex'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: MMMM
+  error: invalid_numeral
+  source: spec regex M{0,3}; reference M{0,4} not followed
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: IC
+  error: invalid_numeral
+  source: 'roman classical regex: 99 must be XCIX; IC doesn''t match'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: VX
+  error: invalid_numeral
+  source: 'roman classical regex: V then X not allowed'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: IIV
+  error: invalid_numeral
+  source: roman classical regex
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: VV
+  error: invalid_numeral
+  source: 'roman classical regex: V?I{0,3} allows a single V'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: IXI
+  error: invalid_numeral
+  source: roman classical regex
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: I V
+  error: invalid_numeral
+  source: 'roman classical regex: internal whitespace is not allowed'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: 'XI
+
+      I'
+  error: invalid_numeral
+  source: 'roman classical regex: internal newline is not allowed'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: '   '
+  error: invalid_numeral
+  source: 'roman fromRoman: blank input raises InvalidRomanNumeralError'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: Ⅻ
+  error: invalid_numeral
+  source: 'spec: classical ASCII pattern; U+216B ROMAN NUMERAL TWELVE is not M/D/C/L/X/V/I'
+- tool: math.convert_roman_numeral
+  args:
+    direction: from_roman
+    value: ıv
+  error: invalid_numeral
+  source: 'spec: uppercase then ASCII pattern; dotless i uppercases to I in Python but is not an ASCII
+    letter'
+- tool: science.ohms_law
+  args:
+    voltage: '12'
+    resistance: '4'
+  expect:
+    current: '3'
+    power: '36'
+  source: 'Ohm''s law: I = V/R = 3 A, P = VI = 36 W'
+- tool: science.ohms_law
+  args:
+    voltage: '12'
+  error: invalid_input
+  source: needs two values
+- tool: science.resistor_color_code
+  args:
+    bands:
+    - yellow
+    - violet
+    - red
+    - gold
+  expect:
+    ohms: '4700'
+    tolerance: ±5%
+  source: 'IEC 60062: yellow 4, violet 7, red x100, gold ±5% = 4.7 kΩ'
+- tool: science.resistor_color_code
+  args:
+    ohms: '4700'
+  expect:
+    four_band:
+    - yellow
+    - violet
+    - red
+    - gold
+    five_band:
+    - yellow
+    - violet
+    - black
+    - brown
+    - gold
+  source: IEC 60062 encoding of 4.7 kΩ ±5%
+- tool: science.combine_components
+  args:
+    values:
+    - '100'
+    - '100'
+    arrangement: parallel
+  expect:
+    equivalent: '50'
+  source: two equal resistors in parallel halve the resistance
+- tool: science.combine_components
+  args:
+    values:
+    - 10e-6
+    - 10e-6
+    component: capacitor
+    arrangement: series
+  expect:
+    equivalent: '0.000005'
+  source: two equal capacitors in series halve the capacitance
+- tool: science.voltage_divider
+  args:
+    v_in: '5'
+    r1: '10000'
+    r2: '10000'
+  expect:
+    v_out: '2.5'
+    current: '0.00025'
+  source: equal resistors split the voltage in half
+- tool: science.rc_time_constant
+  args:
+    resistance: '1000'
+    capacitance: '0.001'
+  expect:
+    tau_seconds: '1'
+    cutoff_hz: '0.15915494309189533577'
+  source: tau = RC = 1 s; fc = 1/(2 pi) Hz
+- tool: science.led_resistor
+  args:
+    supply_voltage: '5'
+    led_forward_voltage: '2'
+    led_current_ma: '20'
+  expect:
+    resistance_ohms: '150'
+    e12: '150'
+    power_watts: '0.06'
+  source: (5 - 2) V / 20 mA = 150 Ω, a standard E12 value
+- tool: science.wire_gauge
+  args:
+    awg: 12
+  expect:
+    diameter_mm: '2.0525253884939473186'
+  source: ASTM B258 AWG formula; tables list 12 AWG as 2.053 mm
+- tool: science.kinematics
+  args:
+    initial_velocity: '0'
+    acceleration: '9.80665'
+    time: '2'
+  expect:
+    final_velocity: '19.6133'
+    displacement: '19.6133'
+  source: 'free fall for 2 s at standard gravity: v = gt, s = gt²/2'
+- tool: science.kinematics
+  args:
+    initial_velocity: '0'
+    acceleration: '2'
+    displacement: '100'
+  expect:
+    final_velocity: '20'
+    time: '10'
+  source: v² = 2as = 400, t = v/a
+- tool: science.ideal_gas
+  args:
+    pressure_pa: '101325'
+    moles: '1'
+    temperature_k: '273.15'
+  expect:
+    volume_m3: '0.022413969545014137735'
+  source: 'CODATA 2018 molar volume of an ideal gas at 273.15 K, 101.325 kPa: 22.413969545... L/mol (exact
+    R)'
+- tool: science.wave
+  args:
+    wavelength_m: 500e-9
+  expect:
+    frequency_hz: '599584916000000'
+    energy_ev: '2.4796839686640052448'
+  source: c/λ with exact SI constants; hc/e = 1239.84198... eV·nm
+- tool: science.heat
+  args:
+    mass_kg: '1'
+    specific_heat: '4184'
+    delta_t: '80'
+  expect:
+    energy_j: '334720'
+    energy_kcal: '80'
+  source: Q = mcΔT; 4184 J is one thermochemical kcal
+- tool: science.molar_mass
+  args:
+    formula: H2O
+  expect:
+    molar_mass_g_per_mol: '18.015'
+  source: 'IUPAC 2021 abridged weights: 2 x 1.0080 + 15.999'
+- tool: science.molar_mass
+  args:
+    formula: CuSO4·5H2O
+  expect:
+    molar_mass_g_per_mol: '249.677'
+  source: copper(II) sulfate pentahydrate, 249.68 g/mol
+- tool: science.molar_mass
+  args:
+    formula: Ca(OH
+  error: invalid_input
+  source: unbalanced brackets
+- tool: science.element
+  args:
+    query: '26'
+  expect:
+    symbol: Fe
+    atomic_weight: '55.845'
+    period: 4
+  source: IUPAC 2021 standard atomic weight of iron
+- tool: science.dilution
+  args:
+    c1: '2'
+    v1: '50'
+    c2: '0.5'
+  expect:
+    v2: '200'
+    solvent_to_add: '150'
+  source: C1V1 = C2V2
+- tool: science.ph
+  args:
+    value: 1e-3
+    given: h_concentration
+  expect:
+    ph: '3'
+    poh: '11'
+    nature: acidic
+  source: pH = -log10[H+] at 25 °C
+- tool: algebra.simplify
+  args:
+    expression: sin(x)^2 + cos(x)^2
+  expect:
+    result: '1'
+  source: Pythagorean identity
+- tool: algebra.simplify
+  args:
+    expression: __import__('os')
+  error: parse_error
+  source: only whitelisted syntax is parsed; no eval
+- tool: algebra.expand
+  args:
+    expression: (x+1)^3
+  expect:
+    result: x**3 + 3*x**2 + 3*x + 1
+  source: binomial theorem, coefficients 1 3 3 1
+- tool: algebra.factor
+  args:
+    expression: x^2 - 5x + 6
+  expect:
+    result: (x - 3)*(x - 2)
+  source: roots 2 and 3
+- tool: algebra.rewrite
+  args:
+    expression: sin(2x)
+    form: expand_trig
+  expect:
+    result: 2*sin(x)*cos(x)
+  source: double-angle formula
+- tool: algebra.partial_fractions
+  args:
+    expression: 1/(x^2 - 1)
+  expect:
+    terms:
+    - 1/(2*(x - 1))
+    - -1/(2*(x + 1))
+  source: 1/(x²-1) = ½/(x-1) - ½/(x+1)
+- tool: algebra.solve
+  args:
+    equation: x^2 = 2x + 3
+  expect:
+    solutions:
+    - '-1'
+    - '3'
+    count: 2
+  source: (x-3)(x+1) = 0
+- tool: algebra.solve_system
+  args:
+    equations:
+    - x + y = 10
+    - x - y = 2
+  expect:
+    solutions:
+    - x: '6'
+      y: '4'
+    count: 1
+  source: adding the equations gives 2x = 12
+- tool: algebra.solve_inequality
+  args:
+    inequality: x^2 < 4
+  expect:
+    solution_set: Interval.open(-2, 2)
+  source: '|x| < 2'
+- tool: algebra.evaluate
+  args:
+    expression: x^2 + 1
+    values:
+      x: '3'
+  expect:
+    result: '10'
+  source: 9 + 1
+- tool: algebra.equivalent
+  args:
+    a: (x+1)^2
+    b: x^2+2x+1
+  expect:
+    equivalent: true
+  source: square of a binomial
+- tool: algebra.equivalent
+  args:
+    a: (x+1)^2
+    b: x^2+1
+  expect:
+    equivalent: false
+  source: differ by 2x
+- tool: algebra.eigenvalues
+  args:
+    matrix:
+    - - 2
+      - 0
+    - - 0
+      - 3
+  expect:
+    characteristic_polynomial: lambda**2 - 5*lambda + 6
+  source: 'diagonal matrix: eigenvalues 2 and 3'
+- tool: algebra.complete_square
+  args:
+    expression: x^2 + 6x + 5
+  expect:
+    result: (x + 3)**2 - 4
+    vertex:
+    - '-3'
+    - '-4'
+  source: x² + 6x + 9 - 4
+- tool: algebra.polynomial_division
+  args:
+    dividend: x^3 - 1
+    divisor: x - 1
+  expect:
+    quotient: x**2 + x + 1
+    remainder: '0'
+  source: difference of cubes
+- tool: algebra.polynomial_gcd
+  args:
+    a: x^2 - 1
+    b: x^2 + 2x + 1
+  expect:
+    gcd: x + 1
+  source: (x-1)(x+1) and (x+1)²
+- tool: calculus.derivative
+  args:
+    expression: x^3
+  expect:
+    derivative: 3*x**2
+  source: power rule
+- tool: calculus.derivative
+  args:
+    expression: sin(x)
+    at: '0'
+  expect:
+    derivative: cos(x)
+    value: '1'
+  source: d/dx sin x = cos x; cos 0 = 1
+- tool: calculus.integral
+  args:
+    expression: exp(-x^2)
+    lower: -oo
+    upper: oo
+  expect:
+    value: sqrt(pi)
+    closed_form: true
+  source: Gaussian integral
+- tool: calculus.integral
+  args:
+    expression: x^2
+    lower: '0'
+    upper: '3'
+  expect:
+    value: '9'
+  source: x³/3 from 0 to 3
+- tool: calculus.limit
+  args:
+    expression: sin(x)/x
+    to: '0'
+  expect:
+    limit: '1'
+  source: standard limit
+- tool: calculus.series
+  args:
+    expression: exp(x)
+    terms: 4
+  expect:
+    polynomial: x**3/6 + x**2/2 + x + 1
+  source: Maclaurin series of e^x
+- tool: calculus.ode
+  args:
+    equation: y'' + y = 0
+  expect:
+    solutions:
+    - C1*sin(x) + C2*cos(x)
+  source: harmonic oscillator, characteristic roots ±i
+- tool: calculus.critical_points
+  args:
+    expression: x^3 - 3x
+  expect:
+    derivative: 3*x**2 - 3
+  source: f' = 3x² - 3, zeros at ±1 (max at -1, min at 1)
+- tool: calculus.tangent_line
+  args:
+    expression: x^2
+    at: '1'
+  expect:
+    slope: '2'
+    tangent: 2*x - 1
+  source: y - 1 = 2(x - 1)
+- tool: calculus.gradient
+  args:
+    expression: x^2 + y^2
+    at:
+      x: '1'
+      y: '2'
+  expect:
+    gradient:
+    - 2*x
+    - 2*y
+    gradient_at:
+    - '2'
+    - '4'
+    value: '5'
+  source: ∇(x²+y²) = (2x, 2y)
+- tool: calculus.summation
+  args:
+    expression: 1/k^2
+    lower: '1'
+    upper: oo
+    variable: k
+  expect:
+    value: pi**2/6
+  source: Basel problem (Euler)
+- tool: calculus.laplace_transform
+  args:
+    expression: sin(t)
+  expect:
+    result: 1/(s**2 + 1)
+  source: standard Laplace transform table
+- tool: calculus.laplace_transform
+  args:
+    expression: 1/(s^2+1)
+    inverse: true
+  expect:
+    result: sin(t)
+  source: inverse of the table entry
+- tool: calculus.implicit_derivative
+  args:
+    equation: x^2 + y^2 = 25
+  expect:
+    dy_dx: -x/y
+  source: 2x + 2y y' = 0
+- tool: numeric.find_root
+  args:
+    expression: cos(x) - x
+    lower: '0'
+    upper: '1'
+  expect:
+    root: 0.739085133215161
+  approx: 1.0e-13
+  source: Dottie number 0.7390851332151607 (OEIS A003957)
+- tool: numeric.integrate
+  args:
+    expression: sin(x)
+    lower: '0'
+    upper: pi
+  expect:
+    value: '2.00000000000000'
+  source: ∫₀^π sin x dx = 2
+- tool: numeric.optimize
+  args:
+    expression: (x-2)^2 + 1
+    lower: '0'
+    upper: '5'
+  expect:
+    at:
+      x: 2.0
+    value: 1.0
+  approx: 1.0e-07
+  source: vertex of the parabola at (2, 1)
+- tool: numeric.ode
+  args:
+    equations:
+      y: -y
+    initial:
+      y: '1'
+    t_end: '1'
+    points: 2
+  expect:
+    y:
+    - 1.0
+    - 0.36787944117
+  approx: 1.0e-09
+  source: y = e^-t; e^-1 = 0.36787944117
+- tool: logic.truth_table
+  args:
+    expression: a and b
+  expect:
+    true_rows: 1
+    tautology: false
+  source: conjunction is true in one of four rows
+- tool: logic.simplify
+  args:
+    expression: (a and b) or (a and not b)
+  expect:
+    result: a
+  source: distributive law and complement
+- tool: logic.equivalent
+  args:
+    a: not (a and b)
+    b: not a or not b
+  expect:
+    equivalent: true
+  source: De Morgan's law
+- tool: logic.satisfiable
+  args:
+    expression: a and not a
+  expect:
+    satisfiable: false
+  source: contradiction
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: mile
+    to_unit: km
+  expect:
+    value: '1.609344'
+  source: NIST SP 811 (international mile = 1609.344 m exactly)
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: inch
+    to_unit: cm
+  expect:
+    value: '2.54'
+  source: international inch, 1959 agreement
+- tool: units.convert
+  args:
+    value: '100'
+    from_unit: degC
+    to_unit: degF
+  expect:
+    value: '212'
+  source: boiling point of water
+- tool: units.convert
+  args:
+    value: '-40'
+    from_unit: degF
+    to_unit: degC
+  expect:
+    value: '-40'
+  source: scales cross at -40
+- tool: units.convert
+  args:
+    value: '0'
+    from_unit: degC
+    to_unit: kelvin
+  expect:
+    value: '273.15'
+  source: SI definition
+- tool: units.convert
+  args:
+    value: '10'
+    from_unit: degC
+    to_unit: degF
+    quantity_kind: difference
+  expect:
+    value: '18'
+  source: a 10 K interval is an 18 degF interval (not 50 degF)
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: gallon
+    to_unit: liter
+  expect:
+    value: '3.785411784'
+  source: NIST Handbook 44, US liquid gallon = 231 in^3
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: imperial_gallon
+    to_unit: liter
+  expect:
+    value: '4.54609'
+  source: UK Weights and Measures Act 1985
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: troy_ounce
+    to_unit: gram
+  expect:
+    value: '31.1034768'
+  source: NIST SP 811
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: ounce
+    to_unit: gram
+  expect:
+    value: '28.349523125'
+  source: avoirdupois ounce, NIST SP 811
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: GiB
+    to_unit: MB
+  expect:
+    value: '1073.741824'
+  source: IEC 80000-13 (2^30 bytes) vs SI megabyte
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: kWh
+    to_unit: MJ
+  expect:
+    value: '3.6'
+  source: 1 kWh = 3.6 MJ
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: atm
+    to_unit: Pa
+  expect:
+    value: '101325'
+  source: standard atmosphere, defined
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: knot
+    to_unit: km/h
+  expect:
+    value: '1.852'
+  source: 1 nautical mile = 1852 m
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: kg
+    to_unit: meter
+  error: dimension_mismatch
+  source: mass cannot convert to length
+- tool: units.convert
+  args:
+    value: '1'
+    from_unit: flurbs
+    to_unit: meter
+  error: unknown_unit
+  source: not a unit
+- tool: units.convert
+  args:
+    value: '2'
+    from_unit: meter
+    to_unit: foot
+    significant_figures: 3
+  expect:
+    value: '6.56'
+  source: 2 m = 6.5617 ft
+- tool: units.simplify
+  args:
+    expression: 3 kg*m/s**2
+  expect:
+    value: '3'
+    unit: newton
+  source: N = kg m s^-2
+- tool: units.simplify
+  args:
+    expression: 2 V * 3 A
+  expect:
+    value: '6'
+    unit: watt
+  source: P = VI
+- tool: units.check_dimensions
+  args:
+    unit_a: kWh
+    unit_b: joule
+  expect:
+    compatible: true
+  source: both energy
+- tool: units.check_dimensions
+  args:
+    unit_a: N
+    unit_b: J
+  expect:
+    compatible: false
+  source: force vs energy

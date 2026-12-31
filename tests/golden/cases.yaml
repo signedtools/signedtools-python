@@ -1,4 +1,669 @@
 # Copied from the SignedTools service by dev/sync_core.py: do not edit here.
+- tool: algebra.complex_number
+  args:
+    number: 3 + 4i
+  expect:
+    standard_form: 3 + 4*i
+    modulus: '5'
+    conjugate: 3 - 4*i
+    reciprocal: 3/25 - 4/25*i
+  source: '|3 + 4i| = sqrt(9 + 16) = 5; 1/z = conj(z)/|z|^2'
+- tool: algebra.complex_number
+  args:
+    number: (3 + 4i)/(1 - 2i)
+  expect:
+    standard_form: -1 + 2*i
+    real: '-1'
+    imaginary: '2'
+  source: (3 + 4i)(1 + 2i)/5 = (3 + 10i - 8)/5 = -1 + 2i
+- tool: algebra.complex_number
+  args:
+    number: 1 + i
+    power: '8'
+  expect:
+    argument: pi/4
+    argument_degrees: '45'
+    power:
+      standard_form: '16'
+  source: 'De Moivre: (sqrt(2))^8 (cos 2pi + i sin 2pi) = 16'
+- tool: algebra.complex_number
+  args:
+    number: '8'
+    roots: 3
+  expect:
+    roots:
+    - standard_form: '2'
+    - standard_form: -1 + sqrt(3)*i
+    - standard_form: -1 - sqrt(3)*i
+  source: 'cube roots of 8: 2(cos(2pi k/3) + i sin(2pi k/3)), k = 0, 1, 2'
+- tool: algebra.complex_number
+  args:
+    number: 2*exp(i*pi/3)
+  expect:
+    standard_form: 1 + sqrt(3)*i
+    modulus: '2'
+  source: 'Euler''s formula: 2(cos 60° + i sin 60°) = 1 + sqrt(3) i'
+- tool: algebra.complex_number
+  args:
+    number: x + 1
+  error: invalid_input
+  source: a complex number has no variables
+- tool: algebra.function_analysis
+  args:
+    function: (2x^2 + 3)/(x^2 - 4)
+  expect:
+    vertical_asymptotes:
+    - x = -2
+    - x = 2
+    horizontal_asymptotes:
+    - y = 2
+    y_intercept: -3/4
+    symmetry: even
+  source: denominator zero at ±2; equal degrees give y = 2/1; f(-x) = f(x)
+- tool: algebra.function_analysis
+  args:
+    function: (x^2 - 1)/(x - 1)
+  expect:
+    vertical_asymptotes: []
+    holes:
+    - x: '1'
+      y: '2'
+    slant_asymptotes:
+    - y = x + 1
+  source: '(x - 1)(x + 1)/(x - 1) = x + 1 except at x = 1: a hole at (1, 2)'
+- tool: algebra.function_analysis
+  args:
+    function: (x^2 + 1)/x
+  expect:
+    slant_asymptotes:
+    - y = x
+    vertical_asymptotes:
+    - x = 0
+    symmetry: odd
+    range: Union(Interval(-oo, -2), Interval(2, oo))
+  source: 'x + 1/x: slant asymptote y = x; AM-GM gives |x + 1/x| >= 2'
+- tool: algebra.function_analysis
+  args:
+    function: sqrt(x - 3)
+  expect:
+    domain: Interval(3, oo)
+    range: Interval(0, oo)
+    x_intercepts:
+    - '3'
+  source: x - 3 >= 0
+- tool: algebra.function_analysis
+  args:
+    function: ln(x)
+  expect:
+    domain: Interval.open(0, oo)
+    vertical_asymptotes:
+    - x = 0
+    x_intercepts:
+    - '1'
+  source: ln x is defined for x > 0, tends to -oo as x -> 0+, and ln 1 = 0
+- tool: algebra.function_operations
+  args:
+    f: 2x + 3
+    g: x^2
+    at: '2'
+  expect:
+    f(g(x)): 2*x**2 + 3
+    g(f(x)): (2*x + 3)**2
+    values:
+      f(g(x)):
+        value: '11'
+      g(f(x)):
+        value: '49'
+  source: f(g(2)) = f(4) = 11; g(f(2)) = g(7) = 49
+- tool: algebra.function_operations
+  args:
+    f: (2x + 1)/(x - 3)
+    operation: inverse
+  expect:
+    inverse_of_f:
+      inverse: (3*x + 1)/(x - 2)
+      one_to_one: true
+  source: y(x - 3) = 2x + 1 gives x = (3y + 1)/(y - 2)
+- tool: algebra.function_operations
+  args:
+    f: x^2
+    operation: difference_quotient
+  expect:
+    difference_quotient:
+      result: h + 2*x
+      as_h_to_0: 2*x
+  source: ((x + h)^2 - x^2)/h = 2x + h
+- tool: algebra.function_operations
+  args:
+    f: x^2
+    operation: inverse
+  expect:
+    inverse_of_f:
+      inverse: null
+      one_to_one: false
+      branches:
+      - -sqrt(x)
+      - sqrt(x)
+  source: x^2 is not one-to-one on the reals; its inverse branches are ±sqrt(x)
+- tool: algebra.binomial_expansion
+  args:
+    expression: (2x - 1)^7
+    coefficient_of_power: 3
+  expect:
+    coefficient_of_power:
+      coefficient: '280'
+      terms:
+      - 5
+    number_of_terms: 8
+  source: C(7, 4)(2x)^3(-1)^4 = 35 * 8 x^3 = 280 x^3
+- tool: algebra.binomial_expansion
+  args:
+    expression: (x + 1/x)^6
+    coefficient_of_power: 0
+  expect:
+    coefficient_of_power:
+      coefficient: '20'
+      terms:
+      - 4
+  source: 'constant term: C(6, 3) = 20'
+- tool: algebra.binomial_expansion
+  args:
+    expression: (x^2 + 2/x)^9
+    coefficient_of_power: 0
+  expect:
+    coefficient_of_power:
+      coefficient: '5376'
+  source: 'x^(18 - 3r) = x^0 at r = 6: C(9, 6) 2^6 = 84 * 64 = 5376'
+- tool: algebra.binomial_expansion
+  args:
+    expression: (a - b)^4
+  expect:
+    expansion: a**4 - 4*a**3*b + 6*a**2*b**2 - 4*a*b**3 + b**4
+    coefficients_binomial:
+    - '1'
+    - '4'
+    - '6'
+    - '4'
+    - '1'
+  source: 'Pascal''s triangle row 4: 1 4 6 4 1'
+- tool: algebra.binomial_expansion
+  args:
+    expression: (1 + x)^10
+    term: 4
+  expect:
+    term:
+      value: 120*x**3
+      binomial_coefficient: '120'
+  source: T4 = C(10, 3) x^3 = 120 x^3
+- tool: algebra.binomial_expansion
+  args:
+    expression: x^2 + 1
+  error: invalid_input
+  source: not a binomial raised to a power
+- tool: algebra.conic_section
+  args:
+    equation: x^2 + y^2 - 4x + 6y = 3
+  expect:
+    type: circle
+    center:
+    - '2'
+    - '-3'
+    radius: '4'
+    standard_form: (x - 2)^2 + (y + 3)^2 = 16
+  source: (x - 2)^2 + (y + 3)^2 = 3 + 4 + 9 = 16
+- tool: algebra.conic_section
+  args:
+    equation: 9x^2 + 4y^2 - 36x + 8y + 4 = 0
+  expect:
+    type: ellipse
+    center:
+    - '2'
+    - '-1'
+    semi_major_axis: '3'
+    semi_minor_axis: '2'
+    major_axis: vertical
+    eccentricity: sqrt(5)/3
+  source: '9(x - 2)^2 + 4(y + 1)^2 = 36: (x - 2)^2/4 + (y + 1)^2/9 = 1, c = sqrt(9 - 4)'
+- tool: algebra.conic_section
+  args:
+    equation: 4x^2 - 9y^2 + 16x + 18y - 29 = 0
+  expect:
+    type: hyperbola
+    center:
+    - '-2'
+    - '1'
+    a: '3'
+    b: '2'
+    standard_form: (x + 2)^2/9 - (y - 1)^2/4 = 1
+    asymptotes:
+    - y = 2*x/3 + 7/3
+    - y = -2*x/3 - 1/3
+  source: 4(x + 2)^2 - 9(y - 1)^2 = 36; asymptotes y - 1 = ±(2/3)(x + 2)
+- tool: algebra.conic_section
+  args:
+    equation: y = x^2 - 4x + 1
+  expect:
+    type: parabola
+    vertex:
+    - '2'
+    - '-3'
+    focus:
+    - '2'
+    - -11/4
+    directrix: y = -13/4
+    axis_of_symmetry: x = 2
+  source: '(x - 2)^2 = y + 3: 4p = 1, focus (2, -3 + 1/4), directrix y = -3 - 1/4'
+- tool: algebra.conic_section
+  args:
+    equation: y^2 = 8x
+  expect:
+    type: parabola
+    vertex:
+    - '0'
+    - '0'
+    focus:
+    - '2'
+    - '0'
+    directrix: x = -2
+    opens: right
+  source: y^2 = 4px with p = 2
+- tool: algebra.conic_section
+  args:
+    equation: xy = 1
+  expect:
+    type: hyperbola
+    rotation:
+      angle_degrees: '45'
+    vertices:
+    - - '-1'
+      - '-1'
+    - - '1'
+      - '1'
+    foci:
+    - - -sqrt(2)
+      - -sqrt(2)
+    - - sqrt(2)
+      - sqrt(2)
+    asymptotes:
+    - x = 0
+    - y = 0
+  source: 'rotating 45° gives X^2/2 - Y^2/2 = 1: a = sqrt(2), c = 2'
+- tool: algebra.conic_section
+  args:
+    equation: x^2 - y^2 = 0
+  expect:
+    type: degenerate
+    factored: (x - y)*(x + y)
+  source: 'determinant 0: the pair of lines y = ±x'
+- tool: algebra.polynomial_analysis
+  args:
+    polynomial: 2x^3 - 3x^2 - 11x + 6
+  expect:
+    rational_root_theorem:
+      rational_roots:
+      - '-2'
+      - 1/2
+      - '3'
+      candidates_count: 12
+    vieta:
+      sum_of_roots: 3/2
+      product_of_roots: '-3'
+    descartes_rule_of_signs:
+      possible_positive_real_roots:
+      - 2
+      - 0
+      possible_negative_real_roots:
+      - 1
+  source: (x + 2)(2x - 1)(x - 3); p | 6, q | 2 gives ±1, ±2, ±3, ±6, ±1/2, ±3/2
+- tool: algebra.polynomial_analysis
+  args:
+    polynomial: x^5 - x^4 + 3x^3 + 9x^2 - x + 5
+  expect:
+    descartes_rule_of_signs:
+      possible_positive_real_roots:
+      - 4
+      - 2
+      - 0
+      possible_negative_real_roots:
+      - 1
+  source: signs + - + + - + change 4 times; f(-x) has signs - - - + + + (1 change)
+- tool: algebra.polynomial_analysis
+  args:
+    polynomial: x^4 - 5x^2 + 4
+  expect:
+    rational_root_theorem:
+      rational_roots:
+      - '-2'
+      - '-1'
+      - '1'
+      - '2'
+    real_roots_count: 4
+    nonreal_roots_count: 0
+  source: (x^2 - 1)(x^2 - 4)
+- tool: algebra.polynomial_from_roots
+  args:
+    roots:
+    - 2
+    - 3 + i
+    coefficients: real
+  expect:
+    polynomial: x**3 - 8*x**2 + 22*x - 20
+    roots_added:
+    - 3 - I
+  source: (x - 2)((x - 3)^2 + 1) = (x - 2)(x^2 - 6x + 10)
+- tool: algebra.polynomial_from_roots
+  args:
+    roots:
+    - 1/2
+    - -3
+    coefficients: integer
+  expect:
+    polynomial: 2*x**2 + 5*x - 3
+  source: (2x - 1)(x + 3)
+- tool: algebra.polynomial_from_roots
+  args:
+    roots:
+    - sqrt(2)
+    - 1
+    coefficients: rational
+  expect:
+    polynomial: x**3 - x**2 - 2*x + 2
+    roots_added:
+    - -sqrt(2)
+  source: (x - 1)(x^2 - 2)
+- tool: algebra.polynomial_from_roots
+  args:
+    roots:
+    - 1
+    - -1
+    - 2
+    through:
+    - 0
+    - 4
+  expect:
+    polynomial: 2*x**3 - 4*x**2 - 2*x + 4
+    leading_coefficient: '2'
+  source: a(x - 1)(x + 1)(x - 2) at x = 0 is 2a = 4
+- tool: algebra.polynomial_from_roots
+  args:
+    roots:
+    - 2
+    - 2
+    - -1
+    leading_coefficient: '3'
+  expect:
+    polynomial: 3*x**3 - 9*x**2 + 12
+  source: 3(x - 2)^2(x + 1) = 3(x^3 - 3x^2 + 4)
+- tool: algebra.vector_space
+  args:
+    operation: null_space
+    matrix:
+    - - 1
+      - 2
+      - 3
+    - - 2
+      - 4
+      - 6
+  expect:
+    rank: 1
+    nullity: 2
+    null_space_basis:
+    - - '-2'
+      - '1'
+      - '0'
+    - - '-3'
+      - '0'
+      - '1'
+  source: x1 = -2x2 - 3x3; rank-nullity 1 + 2 = 3
+- tool: algebra.vector_space
+  args:
+    operation: column_space
+    matrix:
+    - - 1
+      - 2
+      - 3
+    - - 2
+      - 4
+      - 6
+    - - 1
+      - 0
+      - 1
+  expect:
+    rank: 2
+    pivot_columns:
+    - 1
+    - 2
+    column_space_basis:
+    - - '1'
+      - '2'
+      - '1'
+    - - '2'
+      - '4'
+      - '0'
+  source: column 3 = column 1 + column 2
+- tool: algebra.vector_space
+  args:
+    operation: independence
+    vectors:
+    - - 1
+      - 2
+      - 3
+    - - 4
+      - 5
+      - 6
+    - - 7
+      - 8
+      - 9
+  expect:
+    independent: false
+    rank: 2
+    dependency: v1 - 2*v2 + v3 = 0
+  source: (1, 2, 3) - 2(4, 5, 6) + (7, 8, 9) = 0
+- tool: algebra.vector_space
+  args:
+    operation: gram_schmidt
+    vectors:
+    - - 3
+      - 1
+    - - 2
+      - 2
+  expect:
+    orthogonal:
+    - - '3'
+      - '1'
+    - - -2/5
+      - 6/5
+    orthonormal:
+    - - 3*sqrt(10)/10
+      - sqrt(10)/10
+    - - -sqrt(10)/10
+      - 3*sqrt(10)/10
+  source: u2 = (2, 2) - (8/10)(3, 1) = (-2/5, 6/5)
+- tool: algebra.vector_space
+  args:
+    operation: span
+    vectors:
+    - - 1
+      - 0
+    - - 1
+      - 1
+    b:
+    - 3
+    - 5
+  expect:
+    in_span: true
+    coefficients:
+    - '-2'
+    - '5'
+  source: -2(1, 0) + 5(1, 1) = (3, 5)
+- tool: algebra.vector_space
+  args:
+    operation: cramer
+    matrix:
+    - - 2
+      - 1
+    - - 1
+      - 3
+    b:
+    - 3
+    - 5
+  expect:
+    determinant: '5'
+    column_determinants:
+    - '4'
+    - '7'
+    solution:
+    - 4/5
+    - 7/5
+  source: det = 6 - 1 = 5; det A1 = 9 - 5 = 4; det A2 = 10 - 3 = 7
+- tool: algebra.vector_space
+  args:
+    operation: kronecker
+    matrix:
+    - - 1
+      - 2
+    - - 3
+      - 4
+    b:
+    - - 0
+      - 5
+    - - 6
+      - 7
+  expect:
+    kronecker_product:
+    - - '0'
+      - '5'
+      - '0'
+      - '10'
+    - - '6'
+      - '7'
+      - '12'
+      - '14'
+    - - '0'
+      - '15'
+      - '0'
+      - '20'
+    - - '18'
+      - '21'
+      - '24'
+      - '28'
+  source: 'Kronecker product: block (i, j) is a_ij B'
+- tool: algebra.vector_space
+  args:
+    operation: orthogonal_complement
+    vectors:
+    - - 1
+      - 1
+      - 1
+  expect:
+    complement_dimension: 2
+    orthogonal_complement_basis:
+    - - '-1'
+      - '1'
+      - '0'
+    - - '-1'
+      - '0'
+      - '1'
+  source: the plane x + y + z = 0
+- tool: algebra.vector_space
+  args:
+    operation: cramer
+    matrix:
+    - - 1
+      - 2
+    - - 2
+      - 4
+    b:
+    - 1
+    - 1
+  error: no_solution
+  source: 'determinant 0: Cramer''s rule does not apply'
+- tool: algebra.permutation
+  args:
+    permutation: (1 2 3)(4 5)
+  expect:
+    one_line:
+    - 2
+    - 3
+    - 1
+    - 5
+    - 4
+    order: 6
+    parity: odd
+    sign: -1
+    cycle_type:
+    - 3
+    - 2
+    inverse:
+      cycles: (1 3 2)(4 5)
+  source: order lcm(3, 2) = 6; sign (-1)^(5 - 2) = -1
+- tool: algebra.permutation
+  args:
+    permutation:
+    - 2
+    - 3
+    - 1
+    other:
+    - 1
+    - 3
+    - 2
+  expect:
+    cycles: (1 2 3)
+    parity: even
+    inversions: 2
+    p_after_q:
+      one_line:
+      - 2
+      - 1
+      - 3
+    q_after_p:
+      one_line:
+      - 3
+      - 2
+      - 1
+    commute: false
+  source: 'p(q(i)): 1 -> 1 -> 2, 2 -> 3 -> 1, 3 -> 2 -> 3'
+- tool: algebra.permutation
+  args:
+    permutation:
+    - 2
+    - 3
+    - 1
+    power: 1000000
+  expect:
+    power:
+      one_line:
+      - 2
+      - 3
+      - 1
+  source: order 3 and 1000000 = 1 mod 3
+- tool: algebra.permutation
+  args:
+    permutation:
+    - 3
+    - 1
+    - 2
+    - 4
+    power: -1
+  expect:
+    power:
+      one_line:
+      - 2
+      - 3
+      - 1
+      - 4
+    fixed_points:
+    - 4
+    lexicographic_rank: 13
+  source: 'power -1 is the inverse; Lehmer code (2, 0, 0, 0): 2 * 3! = 12 permutations come first'
+- tool: algebra.permutation
+  args:
+    permutation:
+    - 2
+    - 2
+    - 1
+  error: invalid_input
+  source: a permutation lists each element once
 - tool: units.convert_density
   args:
     value: '1'

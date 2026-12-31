@@ -22,6 +22,20 @@ def test_rest_and_mcp_names_both_work():
     assert local.has("physics_projectile") and not local.has("finance.loan_payment")
 
 
+def test_the_second_algebra_batch_runs_locally():
+    names = local.tools()
+    for n in ("algebra.complex_number", "algebra.conic_section", "algebra.function_analysis",
+              "algebra.binomial_expansion", "algebra.polynomial_analysis",
+              "algebra.polynomial_from_roots", "algebra.vector_space", "algebra.permutation"):
+        assert n in names, n
+    assert local.call("algebra.permutation", {"permutation": "(1 2 3)(4 5)"})["order"] == 6
+    pytest.importorskip("sympy")
+    circle = local.call("algebra.conic_section", {"equation": "x^2 + y^2 - 4x + 6y = 3"})
+    assert circle["center"] == ["2", "-3"] and circle["radius"] == "4"
+    z = local.call("algebra.complex_number", {"number": "(3 + 4i)/(1 - 2i)"})
+    assert z["standard_form"] == "-1 + 2*i"
+
+
 def test_local_call_returns_an_unsigned_result():
     r = Client(local=True).call("math.fraction", op="add", a="1/3", b="1/6")
     assert r["fraction"] == "1/2" and r.local and not r.signed and not r.verify()

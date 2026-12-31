@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError, create
 from signedtools._core.canonical import to_jsonable
 from signedtools._core.errors import ToolError, UnknownTool
 
-MODULES = ['math', 'math_more', 'math_extra', 'math_everyday', 'physics', 'physics_equation', 'physics_mech', 'physics_modern', 'physics_waves', 'science', 'symbolic', 'units']
+MODULES = ['math', 'math_more', 'math_extra', 'math_everyday', 'physics', 'physics_equation', 'physics_mech', 'physics_modern', 'physics_waves', 'science', 'symbolic', 'algebra_more', 'units']
 _loaded = False
 
 

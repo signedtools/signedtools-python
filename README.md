@@ -63,10 +63,12 @@ small model running on your laptop can use exact tools.
 
 ## Run maths and physics locally
 
-About 140 tools run on your computer with no network: exact arithmetic and fractions,
-number theory, matrices and linear systems, polynomials, and physics (motion, waves,
-circuits, gases, orbits, optics, modern physics). With the `algebra` extra you also get
-algebra and calculus: expanding, factoring, simplifying, solving equations and systems,
+About 150 tools run on your computer with no network: exact arithmetic and fractions,
+number theory, matrices and linear systems, polynomials, permutations, and physics (motion,
+waves, circuits, gases, orbits, optics, modern physics). With the `algebra` extra you also
+get algebra and calculus: expanding, factoring, simplifying, solving equations and systems,
+complex numbers, conic sections, domains and asymptotes of functions, inverse and composite
+functions, binomial terms, facts about a polynomial's roots, null spaces and Gram-Schmidt,
 derivatives, integrals, limits, series and differential equations.
 
 ```

@@ -95,9 +95,10 @@ def partial_fractions(expression: Expr, variable: Var = None) -> dict:
 def solve(equation: Eqn, variable: Var = None,
           domain: Annotated[Literal["real", "complex"], Field()] = "real") -> dict:
     """Solve an equation exactly for one variable: polynomial, rational, radical, exponential,
-    logarithmic and trigonometric equations, or a formula for one of its letters
-    (A = pi r^2 for r). Returns exact solutions with decimals; periodic solutions come back
-    as a set such as 2n·pi + pi/2."""
+    logarithm equations (log2(x) + log2(x - 2) = 3) and trigonometric equations, or a
+    formula for one of its letters (A = pi r^2 for r). With domain complex, finds all roots
+    including the complex ones (x^4 + 1 = 0 has four). Returns exact solutions with decimals;
+    periodic solutions come back as a set such as 2n·pi + pi/2."""
     return sandbox.run(symwork.solve, equation, variable, domain)
 
 
@@ -158,7 +159,9 @@ def eigenvalues(matrix: Annotated[list[list[str | int]], Field(
 
 @tool("algebra.complete_square", rules=SYM)
 def complete_square(expression: Expr, variable: Var = None) -> dict:
-    """Complete the square: write ax^2 + bx + c as a(x - h)^2 + k, with the vertex (h, k)."""
+    """Complete the square and find the vertex of a parabola y = ax^2 + bx + c: write it in
+    vertex form a(x - h)^2 + k, with the vertex (h, k) (the axis of symmetry is x = h):
+    x^2 + 6x + 5 = (x + 3)^2 - 4, vertex (-3, -4)."""
     return sandbox.run(symwork.complete_square, expression, variable)
 
 
@@ -261,9 +264,10 @@ def gradient(expression: Expr,
 
 @tool("calculus.summation", rules=SYM)
 def summation(expression: Expr, lower: Num, upper: Num, variable: Var = None) -> dict:
-    """Sum a series to infinity or to n in closed form: finite sums (sum of k^2 for k = 1..n is
-    n(n+1)(2n+1)/6) and infinite series (sum of 1/k^2 is pi^2/6), with whether it
-    converges."""
+    """Sum a series to infinity or to n in closed form: the sum of an arithmetic or geometric
+    series (3 + 6 + 12 + ... for 10 terms is the sum of 3*2^k for k = 0..9), finite sums
+    (sum of k^2 for k = 1..n is n(n+1)(2n+1)/6) and infinite series (sum of 1/k^2 is
+    pi^2/6), with whether it converges."""
     return sandbox.run(symwork.summation, expression, variable, lower, upper)
 
 

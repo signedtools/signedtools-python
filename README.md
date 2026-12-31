@@ -42,6 +42,11 @@ r.verify()              # True: the signed receipt checks out, offline
 
 Numbers go in as text (`"0.065"`), so nothing is lost to floating point.
 
+Common slips in argument names are read under the real name: `annualRate`, `amount` for
+`principal`, or arguments wrapped in `{"arguments": {...}}`. `r.notes` says what was read
+differently, and warns about a rate sent as a percent (`6.5` instead of `0.065`). A name that
+can't be placed gets an error that suggests the right one and lists what the tool takes.
+
 ## Give the tools to a model
 
 `definitions()` turns tools into the format your model takes, and `run_tool_call()` runs

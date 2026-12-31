@@ -206,11 +206,10 @@ def validate(spec: ToolSpec, args: dict[str, Any]) -> BaseModel:
                 return ""
             return f". {hint[f][0]}"
 
-        details = "; ".join(
-            f"{'.'.join(str(p) for p in err['loc']) or 'input'}: {err['msg']}" + fits_stand_in(err)
-            for err in e.errors()
-        )
-        raise ToolError("invalid_input", details) from None
+        from signedtools._core.argfix import explain
+
+        raise ToolError("invalid_input", explain(spec.name, spec.input_schema(), e.errors(),
+                                                 args, fits_stand_in)) from None
 
 
 def _explain(e: Exception) -> str:
@@ -229,8 +228,19 @@ def _explain(e: Exception) -> str:
 
 def run(name: str, args: dict[str, Any]) -> tuple[ToolSpec, dict[str, Any], Any]:
     """Validate and execute without signing. Returns (spec, canonical input, jsonable output)."""
+    spec, canonical_input, output, _ = _run(name, args)
+    return spec, canonical_input, output
+
+
+def _run(name: str, args: dict[str, Any]) -> tuple[ToolSpec, dict[str, Any], Any, list[str]]:
+    """run(), plus notes on any argument read under its real name (see signedtools._core.argfix)."""
+    from signedtools._core.argfix import normalize, rate_notes, takes
+
     spec = get(name)
+    fields = set(spec.input_model.model_fields) | set(spec.renamed)
+    args, notes = normalize(fields, args)
     model = validate(spec, args)
+    notes += rate_notes(spec.domain, {f: getattr(model, f) for f in model.model_fields_set})
     canonical_input = model.model_dump(mode="json")
     kwargs = {field: getattr(model, field) for field in type(model).model_fields}
     try:
@@ -242,7 +252,12 @@ def run(name: str, args: dict[str, Any]) -> tuple[ToolSpec, dict[str, Any], Any]
                                  if getattr(model, f) is not None})
         if both and e.code == "invalid_input" and both not in e.message:
             raise ToolError(e.code, f"{e.message.rstrip('.')}. {both}") from None
+        if e.code == "invalid_input" and not args:
+            # an empty call (often a crawler or a model that dropped its arguments): say
+            # what the tool takes
+            raise ToolError(e.code, f"{e.message.rstrip('.')}. {spec.name} takes: "
+                                    f"{takes(spec.input_schema())}") from None
         raise
     except (ValueError, ArithmeticError, OverflowError) as e:
         raise ToolError("compute_error", _explain(e)) from None
-    return spec, canonical_input, to_jsonable(output)
+    return spec, canonical_input, to_jsonable(output), notes

@@ -51,7 +51,10 @@ class Fake(BaseHTTPRequestHandler):
         if self.path == "/v1/math.fraction":
             self._send(200, FRACTION)
         elif self.path == "/v1/finance.loan_payment":
-            if "principal" not in body:
+            if "amount" in body:
+                self._send(200, {"result": {"payment_rounded": "2212.24"}, "receipt": None,
+                                 "notes": ["read 'amount' as 'principal'"]})
+            elif "principal" not in body:
                 self._send(400, {"error": {"code": "invalid_input",
                                            "message": "principal: Field required"}})
             else:
@@ -123,3 +126,9 @@ def test_definitions_for_models(client, style, key):
     assert len(defs) == 1 and key in defs[0]
     name = defs[0]["function"]["name"] if style == "openai" else defs[0]["name"]
     assert name == "finance_loan_payment"
+
+
+def test_notes_from_the_service_are_kept(client):
+    r = client.call("finance.loan_payment", amount="350000")
+    assert r.notes == ["read 'amount' as 'principal'"]
+    assert r.to_dict()["notes"] == r.notes

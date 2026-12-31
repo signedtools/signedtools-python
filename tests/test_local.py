@@ -38,6 +38,18 @@ def test_bad_input_says_what_to_fix():
     assert e.value.code == "invalid_input" and "b" in e.value.message
 
 
+def test_other_spellings_are_read_and_noted():
+    r = Client(local=True).call("math.fraction", {"Op": "add", "A": "1/3", "B": "1/6"})
+    assert r["fraction"] == "1/2"
+    assert "read 'Op' as 'op'" in r.notes and len(r.notes) == 3
+
+
+def test_an_unknown_input_gets_a_suggestion():
+    with pytest.raises(SignedToolsError) as e:
+        local.call("math.gcd_lcm", {"number": [12, 18]})
+    assert "did you mean 'numbers'" in e.value.message and " takes: " in e.value.message
+
+
 def test_unknown_local_tool():
     with pytest.raises(SignedToolsError) as e:
         local.call("finance.loan_payment", {})

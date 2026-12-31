@@ -24,13 +24,13 @@ DST = ROOT / "src" / "signedtools" / "_core"
 
 # Whole modules, copied as they are apart from the import renames.
 SUPPORT = ["errors.py", "lazy.py", "sandbox.py", "symparse.py", "symwork.py", "mathwork.py",
-           "canonical.py", "alternatives.py"]
+           "canonical.py", "alternatives.py", "argfix.py"]
 TOOLS = ["math", "math_more", "math_extra", "math_everyday", "physics", "physics_equation",
          "physics_mech", "physics_modern", "physics_waves", "science", "symbolic", "units"]
 # Top-level definitions taken from registry.py, in this order.
 REGISTRY_PARTS = ["Tier", "_NAME_RE", "ToolSpec", "REGISTRY", "_input_model", "tool", "get",
                   "all_tools", "_CONTAINER_ERRORS", "_NULL_TEXT", "_parse_json_strings",
-                  "validate", "_explain", "run"]
+                  "validate", "_explain", "run", "_run"]
 # Helpers some tool modules import from the service's finance tools.
 FINANCE_PARTS = ["_PREC", "_OUT", "_ctx", "_s", "_finite"]
 

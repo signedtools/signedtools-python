@@ -47,6 +47,9 @@ class Result(Mapping[str, Any]):
     value: Any
     receipt: dict[str, Any] | None = None
     args: dict[str, Any] = field(default_factory=dict)
+    # what the tool read differently from what was sent, such as "read 'amount' as
+    # 'principal'", or a warning such as a rate sent as a percent
+    notes: list[str] = field(default_factory=list)
 
     @property
     def signed(self) -> bool:
@@ -65,7 +68,8 @@ class Result(Mapping[str, Any]):
         return receipts.check(self)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"result": self.value, "receipt": self.receipt}
+        return {"result": self.value, "receipt": self.receipt,
+                **({"notes": self.notes} if self.notes else {})}
 
     def __getitem__(self, key: str) -> Any:
         if isinstance(self.value, dict):
@@ -170,10 +174,12 @@ class Client:
         mode = self.local if local is None else local
         if mode is True or (mode == "auto" and _local.has(name)):
             dotted = _local.to_dotted(name)
-            return Result(dotted, _local.call(dotted, merged), None, merged)
+            value, notes = _local.run(dotted, merged)
+            return Result(dotted, value, None, merged, notes)
         dotted = self.resolve(name)
         out = self._request("POST", f"/v1/{urllib.parse.quote(dotted)}", body=merged)
-        return Result(dotted, out.get("result"), out.get("receipt"), merged)
+        return Result(dotted, out.get("result"), out.get("receipt"), merged,
+                      list(out.get("notes") or []))
 
     def run_tool_call(self, name: str, arguments: str | dict[str, Any] | None) -> Result:
         """Run a model's tool call as it arrives: an MCP-style name and arguments as a dict

@@ -71,11 +71,18 @@ def _spec(name: str) -> Any:
 def call(name: str, args: dict[str, Any] | None = None) -> Any:
     """Run a tool locally and return its answer. Raises SignedToolsError on bad input, or when
     the tool needs an optional library that isn't installed."""
+    return run(name, args)[0]
+
+
+def run(name: str, args: dict[str, Any] | None = None) -> tuple[Any, list[str]]:
+    """call(), plus notes on any argument read under its real name (such as "read 'x1' as
+    'x'"), as the hosted service gives them."""
     from signedtools._core.errors import ToolError
 
     spec = _spec(name)
     try:
-        return _registry().run(spec.name, dict(args or {}))[2]
+        _, _, value, notes = _registry()._run(spec.name, dict(args or {}))
+        return value, notes
     except ToolError as e:
         raise SignedToolsError(e.code, e.message) from None
     except ModuleNotFoundError as e:
